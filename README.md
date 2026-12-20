@@ -46,7 +46,7 @@ T_P(X, R) = X^{-5/6} \#\{[E] : P(E) < X,\ r(E) \ge R\}.
 
 There are no exclusions by reduction type, torsion, root number, or $`j`$-invariant.
 
-### Theorem 1 (Height ordering — improving Heath-Brown's constant $`1/12`$ by $`3\times`$)
+### Theorem 1 (Height ordering — improving Heath-Brown's constant $`1/12`$ by a factor approaching $`3`$)
 
 Assuming elliptic RH over $`\mathbb{Q}`$, for every $`\varepsilon > 0`$, uniformly for all real $`X \ge 3`$ and all integers $`R \ge 2`$,
 
@@ -54,7 +54,7 @@ Assuming elliptic RH over $`\mathbb{Q}`$, for every $`\varepsilon > 0`$, uniform
 T_H(X, R) \ll_\varepsilon \exp\bigl(-(1/4 - \varepsilon) R \log R\bigr).
 ```
 
-In naive height ordering this improves the coefficient $`1/12`$ in Heath-Brown ([arXiv:math/0305114v1](https://arxiv.org/abs/math/0305114v1), Theorem 2) to any fixed constant below $`1/4`$.
+In naive height ordering this improves the coefficient $`1/12`$ in Heath-Brown ([arXiv:math/0305114v1](https://arxiv.org/abs/math/0305114v1), Theorem 2) to $`1/4 - \varepsilon`$ for any fixed $`\varepsilon > 0`$ (a ratio of $`3 - 12\varepsilon`$, arbitrarily close to $`3`$).
 
 ### Theorem 2 (Conductor ordering — full family with no restrictions)
 
