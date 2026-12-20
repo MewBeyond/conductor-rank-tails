@@ -1,5 +1,6 @@
 *.aux
 *.log
+!lean/verify.log
 *.out
 *.toc
 *.fls

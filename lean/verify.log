@@ -1,0 +1,587 @@
+Lean 4.24.0 --trust=0 -DwarningAsError=true
+Empty build directory. Source order follows dependencies.
+PASS Tails.Height
+PASS Tails.Kummer
+PASS Tails.Descent
+PASS Tails.Frobenius
+PASS Tails.Roots
+PASS Tails.Trace
+PASS Tails.Rows
+PASS Tails.Chebyshev
+PASS Tails.PrimeSums
+PASS Tails.Score
+PASS Tails.Period
+PASS Tails.CRT
+PASS Tails.Phase
+PASS Tails.Weight
+PASS Tails.Fejer
+PASS Tails.Laplace
+PASS Tails.Moment
+PASS Tails.Transfer
+PASS Tails.Short
+PASS Tails.Models
+PASS Tails.Detect
+PASS Tails.Order
+PASS Tails.Markov
+PASS Tails.Rate
+PASS Tails.Progression
+PASS Tails.Count
+PASS Tails.Line
+PASS Tails.Boxes
+PASS Tails.HeightOrder
+PASS Tails.Tails
+PASS Tails.Partial
+PASS Tails.Exponential
+PASS Tails.Mestre
+PASS Tails.Local
+PASS Tails.Strip
+PASS Tails.Width
+PASS Tails.Periods
+PASS Tails.Blocks
+PASS Tails.Budget
+PASS Tails.Endpoints
+PASS Tails.StripEstimate
+PASS Tails.DyadicHeight
+PASS Tails.Discard
+PASS Tails.DyadicConductor
+PASS Tails.Absorb
+PASS Tails.Conclusions
+PASS Conventions
+--- Check.lean ---
+def Tails.expect.{u_1} : {Ω : Type u_1} → Finset Ω → (Ω → ℝ) → (Ω → ℝ) → ℝ :=
+fun {Ω} I μ f => ∑ i ∈ I, μ i * f i
+def Tails.Factors.{u_1, u_2} : {Ω : Type u_1} → {ι : Type u_2} → Finset Ω → (Ω → ℝ) → Finset ι → (ι → Ω → ℝ) → Prop :=
+fun {Ω} {ι} I μ S Y =>
+  ∀ (F : ι → ℝ → ℝ), (Tails.expect I μ fun i => ∏ p ∈ S, F p (Y p i)) = ∏ p ∈ S, Tails.expect I μ fun i => F p (Y p i)
+def Tails.Independent.{u_2} : {ι : Type u_2} → ℕ → Finset ι → (ι → ℕ → ℝ) → Prop :=
+fun {ι} L S Y =>
+  ∀ (F : ι → ℝ → ℝ), (Tails.mean L fun i => ∏ p ∈ S, F p (Y p i)) = ∏ p ∈ S, Tails.mean L fun i => F p (Y p i)
+@[reducible] def Tails.Conductor : Type :=
+(e : Tails.Model) → { n // Tails.Good e → 0 < n ∧ n ∣ Tails.disc e }
+def Tails.EllipticRHExplicitBound : Tails.Conductor → Tails.Rank → Prop :=
+fun N r =>
+  (∃ C,
+      0 ≤ C ∧
+        ∀ (e : Tails.Model),
+          Tails.Good e →
+            ∀ (z : ℝ),
+              2 ≤ z →
+                ↑(r e) * Real.log z ≤ Real.log (Tails.conductor N e) + C * Real.log z + 2 * |Tails.score z 1 e.1 e.2|) ∧
+    ∀ (ν : ℝ),
+      0 < ν →
+        ∃ B,
+          0 ≤ B ∧
+            ∀ (X : ℝ),
+              3 ≤ X →
+                ∀ (R : ℕ),
+                  2 ≤ R →
+                    ∀ (e : Tails.Model),
+                      Tails.Good e →
+                        Tails.conductor N e ≤ 32 * X → R ≤ r e → Tails.entropy R ≤ (1 / 2 + ν) * Real.log X + B
+def Tails.JOPHeightTail : Tails.Conductor → Prop :=
+fun N =>
+  ∀ (η : ℝ),
+    0 < η →
+      ∃ K,
+        0 < K ∧
+          ∀ (X : ℝ),
+            1 ≤ X →
+              (∀ (Y : ℝ),
+                  0 < Y →
+                    Tails.Count
+                      (fun e =>
+                        Tails.Good e ∧
+                          Tails.conductor N e < X ∧ Tails.OffAxis e ∧ Y < Tails.height e / Tails.conductor N e)
+                      (K * X ^ (5 / 6 + η) * Y ^ (-(1 / 6)))) ∧
+                Tails.Count (fun e => Tails.Good e ∧ Tails.conductor N e < X ∧ ¬Tails.OffAxis e) (K * X ^ (1 / 2 + η))
+def Tails.Covers : Tails.Conductor → Tails.Cover → Prop :=
+fun N V =>
+  (∀ (d : ℕ), 0 < d → ∀ (A : ℤ), V d A ⊆ Finset.range (Tails.periodB d)) ∧
+    (∀ (e : Tails.Model),
+        Tails.Good e → Tails.OffAxis e → Tails.residue (Tails.excess N e) e.2 ∈ V (Tails.excess N e) e.1) ∧
+      ∀ (d : ℕ), 0 < d → Function.Periodic (Tails.fraction V d) ↑(Tails.periodA d)
+def Tails.JOPLocalDensity : Tails.Conductor → Prop :=
+fun N => ∃ V, Tails.Covers N V ∧ ∀ (η : ℝ), 0 < η → η < 1 → ∃ K, 0 < K ∧ Tails.DensitySum V η K
+def Tails.DensitySum : Tails.Cover → ℝ → ℝ → Prop :=
+fun V η K => ∀ (T : Finset ℕ), (∀ d ∈ T, 0 < d) → ∑ d ∈ T, ↑d ^ (1 - η) * Tails.density V d ≤ K
+def Tails.WeakBSD : Tails.Rank → Tails.Rank → Prop :=
+fun r a => ∀ (e : Tails.Model), Tails.Good e → a e = r e
+def Tails.Count.{u_1} : {α : Type u_1} → (α → Prop) → ℝ → Prop :=
+fun {α} P b => ∀ (s : Finset α), (∀ e ∈ s, P e) → ↑s.card ≤ b
+def Tails.Standard.Formula : Tails.Conductor → (ℤ × ℤ → ℕ) → Prop :=
+fun N r =>
+  ∃ C,
+    0 ≤ C ∧
+      ∀ (e : ℤ × ℤ),
+        Tails.Standard.primitive e →
+          ∀ (z : ℝ), 2 ≤ z → ↑(r e) * Real.log z ≤ Real.log ↑↑(N e) + C * Real.log z + 2 * |Tails.Standard.primeSum z e|
+def Tails.Standard.primitive : ℤ × ℤ → Prop :=
+fun e => 4 * e.1 ^ 3 + 27 * e.2 ^ 2 ≠ 0 ∧ ∀ (p : ℕ), Nat.Prime p → ¬↑p ^ 4 ∣ e.1 ∨ ¬↑p ^ 6 ∣ e.2
+def Tails.Standard.H : ℤ × ℤ → ℕ :=
+fun e => max (4 * e.1.natAbs ^ 3) (27 * e.2.natAbs ^ 2)
+def Tails.Standard.lambda : ℕ → ℤ → ℤ → ℝ :=
+fun p A B => if hp : Nat.Prime p then -↑(∑ t, legendreSym p (↑t.val ^ 3 + A * ↑t.val + B)) / √↑p else 0
+def Tails.Standard.primeSum : ℝ → ℤ × ℤ → ℝ :=
+fun z e =>
+  ∑ p ∈ Finset.Icc 101 ⌊z⌋₊ with Nat.Prime p,
+    Tails.Standard.lambda p e.1 e.2 * (Real.log ↑p / √↑p) * (1 - Real.log ↑p / Real.log z)
+def Tails.Standard.tailBound : (ℤ × ℤ → ℕ) → Tails.Rank → (ℝ → ℕ → ℝ) → Prop :=
+fun p r f =>
+  ∃ K,
+    0 < K ∧
+      ∀ (X : ℝ),
+        3 ≤ X →
+          (Tails.Standard.classes p X).Finite ∧
+            ∀ (R : ℕ), 2 ≤ R → X ^ (-(5 / 6)) * ↑(Tails.Standard.high p r X R).ncard ≤ K * f X R
+def Tails.Standard.momentBound : (ℤ × ℤ → ℕ) → Tails.Rank → ℝ → Prop :=
+fun p r c =>
+  ∃ K,
+    0 < K ∧
+      ∀ (X : ℝ),
+        3 ≤ X →
+          ∃ (h : (Tails.Standard.classes p X).Finite),
+            X ^ (-(5 / 6)) * ∑ e ∈ h.toFinset, Real.exp (c * ↑(r e) * Real.log (2 + ↑(r e))) ≤ K
+def Tails.Standard.classes : (ℤ × ℤ → ℕ) → ℝ → Set (ℤ × ℤ) :=
+fun p X => {e | Tails.Standard.primitive e ∧ ↑(p e) < X}
+def Tails.Standard.high : (ℤ × ℤ → ℕ) → Tails.Rank → ℝ → ℕ → Set (ℤ × ℤ) :=
+fun p r X R => {e | e ∈ Tails.Standard.classes p X ∧ R ≤ r e}
+Tails.traceSquare {p : ℕ} [Fact (Nat.Prime p)] (hp : 2 < p) (a b : ZMod p) : Tails.charSum a b ^ 2 ≤ 4 * ↑p
+Tails.sumTrace {p : ℕ} [Fact (Nat.Prime p)] (hp : 2 < p) (a : ZMod p) : ∑ b, Tails.charSum a b = 0
+Tails.singularTrace {p : ℕ} [Fact (Nat.Prime p)] (hp : 3 < p) {a b : ZMod p} (h : 4 * a ^ 3 + 27 * b ^ 2 = 0) :
+  ∃ u, a = -3 * u ^ 2 ∧ b = 2 * u ^ 3 ∧ Tails.charSum a b = -(quadraticChar (ZMod p)) (3 * u)
+Tails.rowBound {p : ℕ} [Fact (Nat.Prime p)] (hp : 2 < p) (a b : ZMod p) : |Tails.row p a b| ≤ 2
+Tails.rowZero {p : ℕ} [Fact (Nat.Prime p)] (hp : 2 < p) (a : ZMod p) : ∑ b, Tails.row p a b = 0
+Tails.crtIndependent {D L : ℕ} (a b : ℤ) (hL : 0 < L) (S : Finset ℕ) (hpr : ∀ p ∈ S, Nat.Prime p ∧ ¬p ∣ D)
+  (hprod : ∏ p ∈ S, p ∣ L) (H : ℕ → ℝ → ℝ) :
+  (Tails.mean L fun i => ∏ p ∈ S, H p (Tails.lam p a (Tails.point b D i))) =
+    ∏ p ∈ S, Tails.mean L fun i => H p (Tails.lam p a (Tails.point b D i))
+Tails.weightMajor {L J : ℕ} (hj : 0 < J) (hL : 32 * J ≤ L) {t : ℤ} (ht : |t| ≤ ↑J) : 1 ≤ Tails.weight L J t
+Tails.weightMass {L J : ℕ} (hj : 0 < J) (hL : 32 * J ≤ L) :
+  ∑ t ∈ Finset.range L, Tails.weight L J ↑t = 2 * ↑L / ↑(Tails.modes L J)
+Tails.massBound {L J : ℕ} (hj : 0 < J) (hL : 32 * J ≤ L) : 2 * ↑L / ↑(Tails.modes L J) ≤ 32 * ↑J
+Tails.reproduce {L J s : ℕ} (hj : 0 < J) (hL : 32 * J ≤ L) (hs : 0 < s) (hl : s ≤ J) (hd : s ∣ L) {f : ℕ → ℂ}
+  (hf : Function.Periodic f s) :
+  ∑ t ∈ Finset.range L, ↑(Tails.weight L J ↑t) * f t = 2 / ↑(Tails.modes L J) * ∑ t ∈ Finset.range L, f t
+Tails.transfer {L J : ℕ} {z : ℝ} {S : Finset ℕ} {F : ℕ → ℕ → ℝ} (hj : 0 < J) (hL : 32 * J ≤ L) (hd : J.factorial ∣ L)
+  (hz : 0 ≤ z) (hS : ∀ p ∈ S, 0 < p ∧ ↑p ≤ z) (hF : ∀ p ∈ S, Function.Periodic (F p) p) {k : ℕ} (hb : z ^ (2 * k) ≤ ↑J)
+  (I : Finset ℕ) (hi : ∀ t ∈ I, t ≤ J) :
+  ∑ t ∈ I, (∑ p ∈ S, F p t) ^ (2 * k) ≤ 32 * ↑J * Tails.mean L fun t => (∑ p ∈ S, F p t) ^ (2 * k)
+Tails.weightedMoment.{u_1, u_2} {Ω : Type u_1} {ι : Type u_2} {I : Finset Ω} {μ : Ω → ℝ} (hw : ∀ i ∈ I, 0 ≤ μ i)
+  (hm : ∑ i ∈ I, μ i = 1) {S : Finset ι} {Y : ι → Ω → ℝ} (hi : Tails.Factors I μ S Y)
+  (hz : ∀ p ∈ S, Tails.expect I μ (Y p) = 0) (hb : ∀ p ∈ S, ∀ i ∈ I, |Y p i| ≤ 2) (b : ι → ℝ) (k : ℕ) :
+  (Tails.expect I μ fun i => (∑ p ∈ S, b p * Y p i) ^ (2 * k)) ≤ (Tails.momentConstant * ↑k * ∑ p ∈ S, b p ^ 2) ^ k
+Tails.moment.{u_2} {L : ℕ} {ι : Type u_2} (hl : 0 < L) {S : Finset ι} {Y : ι → ℕ → ℝ} (hi : Tails.Independent L S Y)
+  (hz : ∀ p ∈ S, Tails.mean L (Y p) = 0) (hb : ∀ p ∈ S, ∀ (i : ℕ), |Y p i| ≤ 2) (b : ι → ℝ) (k : ℕ) :
+  (Tails.mean L fun i => (∑ p ∈ S, b p * Y p i) ^ (2 * k)) ≤ (Tails.momentConstant * ↑k * ∑ p ∈ S, b p ^ 2) ^ k
+Tails.omitted {z : ℝ} {D : ℕ} (hz : 2 ≤ z) (hD : 0 < D) (A B : ℤ) :
+  |Tails.score z 1 A B - Tails.score z D A B| ≤ 50 * √(1 + Real.log ↑D)
+Tails.variance {z : ℝ} (hz : 2 ≤ z) (D : ℕ) : ∑ p ∈ Tails.primes z D, Tails.coeff z p ^ 2 ≤ 12 * Real.log z ^ 2
+Tails.shortMoment {J k : ℕ} {z : ℝ} (hj : 0 < J) (hz : 2 ≤ z) (hk : z ^ (2 * k) ≤ ↑J) (A B : ℤ) (D : ℕ) (I : Finset ℕ)
+  (hi : ∀ t ∈ I, t ≤ J) :
+  ∑ t ∈ I, Tails.score z D A (Tails.point B D t) ^ (2 * k) ≤ 32 * ↑J * (Tails.shortConstant * ↑k * Real.log z ^ 2) ^ k
+Tails.shortInterval {J k : ℕ} {z : ℝ} (hj : 0 < J) (hz : 2 ≤ z) (hk : z ^ (2 * k) ≤ ↑J) (A B : ℤ) (D : ℕ) (I : Finset ℤ)
+  (hi : ∀ s ∈ I, ∀ t ∈ I, t - s ≤ ↑J) :
+  ∑ t ∈ I, Tails.score z D A (B + ↑D * t) ^ (2 * k) ≤ 32 * ↑J * (Tails.shortConstant * ↑k * Real.log z ^ 2) ^ k
+Tails.progression {N : Tails.Conductor} {r : Tails.Rank} {δ G : ℝ} (H : Tails.EllipticRHExplicitBound N r) (hδ : 0 < δ)
+  (hG : 0 ≤ G) (M : ℝ) : ∃ K, 0 < K ∧ Tails.IndexEstimate N r δ G M K
+Tails.mestre {N : Tails.Conductor} {r : Tails.Rank}
+  (raw :
+    ∃ C,
+      0 ≤ C ∧
+        ∀ (e : Tails.Model),
+          Tails.Good e →
+            ∀ (z : ℝ),
+              2 ≤ z →
+                ↑(r e) * Real.log z ≤ Real.log (Tails.conductor N e) + C * Real.log z + 2 * |Tails.score z 1 e.1 e.2|) :
+  Tails.EllipticRHExplicitBound N r
+Tails.heightTail {r : Tails.Rank} {N : Tails.Conductor} (H : Tails.EllipticRHExplicitBound N r) {ε : ℝ} (hε : 0 < ε) :
+  Tails.Tail Tails.height r (1 / 4 - ε)
+Tails.heightMoment {r : Tails.Rank} {c : ℝ} {N : Tails.Conductor} (H : Tails.EllipticRHExplicitBound N r) (hc : 0 < c)
+  (ha : c < 1 / 4) : Tails.ExponentialMoment Tails.height r c
+Tails.stripWidth {N : Tails.Conductor} {r : Tails.Rank} {R d : ℕ} {x q : ℝ} {e f : Tails.Model}
+  (he : Tails.Strip N r x q R e) (hf : Tails.Strip N r x q R f) (hde : Tails.excess N e = d)
+  (hdf : Tails.excess N f = d) (hA : e.1 = f.1) (hsg : Tails.sideSign e = Tails.sideSign f) :
+  ↑f.2 - ↑e.2 ≤ Tails.width x q d
+Tails.budget {N : Tails.Conductor} {r : Tails.Rank} {V : Tails.Cover} {η K x q : ℝ} {d : ℕ} (hv : Tails.Covers N V)
+  (hi : Tails.IndexEstimate N r η (Real.log Tails.factor) Tails.logBudget K) (hk : 0 < K) (hx : Real.log 3 ≤ x)
+  (hq : 0 ≤ q) (hu : 3 * q ≤ x) (hd : Tails.Within q d) (R : ℕ) :
+  Tails.Count (fun e => Tails.Strip N r x q R e ∧ Tails.excess N e = d)
+    (Tails.rowConstant K * Tails.sizeFactor x * Real.exp (-q / 6) * Tails.stepRate η x q R * (↑d * Tails.density V d))
+Tails.periodCost {x q : ℝ} {d : ℕ} (hu : 3 * q ≤ x) (hd : Tails.Within q d) :
+  ↑(Tails.periodB d) * ↑(Tails.widthIndex x q d) ≤ (Tails.factor + 1) * Tails.width x q d
+Tails.dyadicHeight {N : Tails.Conductor} {r : Tails.Rank} {K η x q : ℝ} (h : Tails.Thin N r η K) (hk : 0 < K)
+  (hη : 0 < η) (hx : Real.log 3 ≤ x) (R n : ℕ) (hq : 0 ≤ q) (hu : 3 * q ≤ x) (hn : q ≤ ↑n * Real.log 2) :
+  Tails.Count (Tails.Capped N r x q R)
+    (K * Tails.sizeFactor x * Tails.mixedRate η x R * (1 + ∑ i ∈ Finset.range n, Tails.dyadicRatio η ^ i))
+Tails.endpoints {q x η : ℝ} (hx : 0 < x) (hη : 0 < η) (hq : 0 ≤ q) (hu : 3 * q ≤ x) (R : ℕ) :
+  Real.exp (-q / 6) * Tails.stepRate η x q R * Real.exp (η * q) ≤ Real.exp (-η * q) * Tails.mixedRate η x R
+Tails.dyadicConductor {N : Tails.Conductor} {r : Tails.Rank} {η : ℝ} (H : Tails.EllipticRHExplicitBound N r)
+  (T : Tails.JOPHeightTail N) (L : Tails.JOPLocalDensity N) (hη : 0 < η) (hη' : η < 1) :
+  Tails.Mixed (Tails.conductor N) r η
+Tails.absorb {η x : ℝ} {R : ℕ} {B : ℝ} (hx : 0 ≤ x) (hη : 0 < η) (hu : η ≤ 1 / 200)
+  (ht : Tails.entropy R ≤ (1 / 2 + η) * x + B) :
+  Tails.mixedRate η x R ≤ (1 + Real.exp ((1 / 9 - 16 * η) * B)) * Tails.rate (1 / 9 - 16 * η) R
+Tails.conductorMixed {N : Tails.Conductor} {r : Tails.Rank} {ε : ℝ} (H : Tails.EllipticRHExplicitBound N r)
+  (T : Tails.JOPHeightTail N) (L : Tails.JOPLocalDensity N) (hε : 0 < ε) : Tails.MixedTail (Tails.conductor N) r ε
+Tails.conductorTail {N : Tails.Conductor} {r : Tails.Rank} {ε : ℝ} (H : Tails.EllipticRHExplicitBound N r)
+  (T : Tails.JOPHeightTail N) (L : Tails.JOPLocalDensity N) (hε : 0 < ε) : Tails.Tail (Tails.conductor N) r (1 / 9 - ε)
+Tails.conductorMoment {N : Tails.Conductor} {r : Tails.Rank} {c : ℝ} (H : Tails.EllipticRHExplicitBound N r)
+  (T : Tails.JOPHeightTail N) (L : Tails.JOPLocalDensity N) (hc : 0 < c) (ha : c < 1 / 9) :
+  Tails.ExponentialMoment (Tails.conductor N) r c
+Tails.partialSummation.{u_1} {α : Type u_1} (s : Finset α) (r : α → ℕ) (g : ℕ → ℝ) :
+  ∑ e ∈ s, g (r e) = ∑ j ∈ Finset.range (s.sup r + 1), Tails.delta g j * ↑{e ∈ s | j ≤ r e}.card
+Tails.algebraicHeight {N : Tails.Conductor} {r a : Tails.Rank} (H : Tails.EllipticRHExplicitBound N r)
+  (W : Tails.WeakBSD r a) :
+  (∀ (ε : ℝ), 0 < ε → Tails.Tail Tails.height a (1 / 4 - ε)) ∧
+    ∀ (c : ℝ), 0 < c → c < 1 / 4 → Tails.ExponentialMoment Tails.height a c
+Tails.algebraicConductor {N : Tails.Conductor} {r a : Tails.Rank} (H : Tails.EllipticRHExplicitBound N r)
+  (T : Tails.JOPHeightTail N) (L : Tails.JOPLocalDensity N) (W : Tails.WeakBSD r a) :
+  (∀ (ε : ℝ), 0 < ε → Tails.MixedTail (Tails.conductor N) a ε) ∧
+    (∀ (ε : ℝ), 0 < ε → Tails.Tail (Tails.conductor N) a (1 / 9 - ε)) ∧
+      ∀ (c : ℝ), 0 < c → c < 1 / 9 → Tails.ExponentialMoment (Tails.conductor N) a c
+Tails.Standard.legendre_period {p D : ℕ} (hp : Nat.Prime p) (ho : 2 < p) (hd : ¬p ∣ D) (A B : ℤ) :
+  (∀ (t : ℤ), |Tails.Standard.lambda p A t| ≤ 2) ∧ ∑ t ∈ Finset.range p, Tails.Standard.lambda p A (B + ↑D * ↑t) = 0
+Tails.Standard.fejer_kernel {L J : ℕ} (hj : 0 < J) (hL : 32 * J ≤ L) :
+  (∀ (t : ℤ), 0 ≤ Tails.Standard.fejer L J t) ∧
+    Function.Periodic (Tails.Standard.fejer L J) ↑L ∧
+      (∀ (t : ℤ), |t| ≤ ↑J → 1 ≤ Tails.Standard.fejer L J t) ∧
+        ∑ t ∈ Finset.range L, Tails.Standard.fejer L J ↑t = 2 * ↑L / ↑(L / (8 * J)) ∧
+          ∑ t ∈ Finset.range L, Tails.Standard.fejer L J ↑t ≤ 32 * ↑J ∧
+            ∀ (s : ℕ),
+              0 < s →
+                s ≤ J →
+                  s ∣ L →
+                    ∀ (f : ℤ → ℂ),
+                      Function.Periodic f ↑s →
+                        ∑ t ∈ Finset.range L, ↑(Tails.Standard.fejer L J ↑t) * f ↑t =
+                          ↑(∑ t ∈ Finset.range L, Tails.Standard.fejer L J ↑t) * ((∑ t ∈ Finset.range L, f ↑t) / ↑L)
+Tails.Standard.formula_iff (N : Tails.Conductor) (r : Tails.Rank) :
+  Tails.Standard.Formula N r ↔ Tails.EllipticRHExplicitBound N r
+Tails.Standard.local_iff (N : Tails.Conductor) :
+  Tails.JOPLocalDensity N ↔
+    ∃ V,
+      ((∀ (d : ℕ), 0 < d → ∀ (A : ℤ), V d A ⊆ Finset.range (6 ^ 10 * d ^ 2)) ∧
+          (∀ (e : ℤ × ℤ),
+              Tails.Standard.primitive e →
+                e.1 ≠ 0 ∧ e.2 ≠ 0 →
+                  (e.2 % ↑(6 ^ 10 * Tails.Standard.quotient N e ^ 2)).toNat ∈ V (Tails.Standard.quotient N e) e.1) ∧
+            ∀ (d : ℕ), 0 < d → ∀ (A : ℤ), (V d (A + ↑(6 ^ 10 * d))).card = (V d A).card) ∧
+        ∀ (η : ℝ), 0 < η → η < 1 → Summable (Tails.Standard.summand V η)
+Tails.Standard.exceptional_iff (N : Tails.Conductor) :
+  Tails.JOPHeightTail N ↔
+    ∀ (η : ℝ),
+      0 < η →
+        ∃ K,
+          0 < K ∧
+            ∀ (X : ℝ),
+              1 ≤ X →
+                (∀ (Y : ℝ),
+                    0 < Y →
+                      Tails.Standard.bounded
+                        {e |
+                          Tails.Standard.primitive e ∧
+                            ↑↑(N e) < X ∧ (e.1 ≠ 0 ∧ e.2 ≠ 0) ∧ Y < ↑(Tails.Standard.H e) / ↑↑(N e)}
+                        (K * X ^ (5 / 6 + η) * Y ^ (-(1 / 6)))) ∧
+                  Tails.Standard.bounded {e | Tails.Standard.primitive e ∧ ↑↑(N e) < X ∧ (e.1 = 0 ∨ e.2 = 0)}
+                    (K * X ^ (1 / 2 + η))
+Tails.Standard.by_height {N : Tails.Conductor} {r : Tails.Rank} (h : Tails.Standard.Formula N r) :
+  (∀ (ε : ℝ),
+      0 < ε → Tails.Standard.tailBound Tails.Standard.H r fun x R => Real.exp (-(1 / 4 - ε) * (↑R * Real.log ↑R))) ∧
+    ∀ (c : ℝ), 0 < c → c < 1 / 4 → Tails.Standard.momentBound Tails.Standard.H r c
+Tails.Standard.by_conductor {N : Tails.Conductor} {r : Tails.Rank} (h : Tails.Standard.Formula N r)
+  (ht : Tails.JOPHeightTail N) (hl : Tails.JOPLocalDensity N) :
+  (∀ (ε : ℝ),
+      0 < ε →
+        Tails.Standard.tailBound (fun e => ↑(N e)) r fun X R =>
+          Real.exp (-(1 / 4 - ε) * (↑R * Real.log ↑R)) + X ^ (-(1 / 18) + ε)) ∧
+    (∀ (ε : ℝ),
+        0 < ε → Tails.Standard.tailBound (fun e => ↑(N e)) r fun x R => Real.exp (-(1 / 9 - ε) * (↑R * Real.log ↑R))) ∧
+      ∀ (c : ℝ), 0 < c → c < 1 / 9 → Tails.Standard.momentBound (fun e => ↑(N e)) r c
+'Tails.Poly.valid_of_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.takeMax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.factorPrimitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.factorHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.Adj.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.Adj.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.cubic_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.coeffValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.degreeBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.splitQuadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.heightInequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.charNeTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.twoNeZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.frobCubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.denDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.denNe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.numHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.discriminantIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.numProd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.numAdj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.numEval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.multDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.multDvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Poly.startHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.primeGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.integerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.traceSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shiftedMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.sumTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.repeatedRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.singularTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.rowZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.rowBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.lamEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.lamBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.lamPeriodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.logTwoLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.logTwoUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.primeLeLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.chebyshev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.logPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.halfRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.primeSums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.divisorSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.primeInfo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.coeffBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.filterPrimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.omitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.largerPeriod' depends on axioms: [propext, Quot.sound]
+'Tails.completeShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.meanSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.modUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shiftedRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.splitAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.crtIndependent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.progressionZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phase_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phase_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phase_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phase_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phase_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.modeCancels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.modeBounds' depends on axioms: [propext, Quot.sound]
+'Tails.weightNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.weightPeriodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phaseReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.phaseMajor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.weightMajor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.massBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.weightExpand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.freqBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.reproduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.reproduceMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.weightMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expQuadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expectConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expectAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expectScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expectMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expectUniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.oneLaplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.powerByExp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.momentConstantPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.fromLaplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.weightedMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.matchesSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.transferAux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.commonLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shortConstantPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shortMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shortInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.lowerX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.xPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.entropyNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.formCast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.discCast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.discPos' depends on axioms: [propext]
+'Tails.discHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.conductorPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.conductorHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.discEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.excessPos' depends on axioms: [propext]
+'Tails.EllipticRHExplicitBound.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.largeNat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.largeLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.largeEvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.scaleLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.scaleEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.detectorError' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.detect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stripFraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.orderFits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.orderUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.orderFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.orderLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.markOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.markRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.markov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.saveSlack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.powerRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.rateEventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stepRatePos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stepSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Count.ncard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.windowMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.windowSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.windowBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.capacityPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.capacityLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.capacityUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.indexExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.indexBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.countLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.sizeFactorPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.ratePos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.rateMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expHalfOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.logIndexUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightCountBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stepAtZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightUniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.normEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.upperCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.finiteFromCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Uniform.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.geometricBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.deltaSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.deltaBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.truncateDelta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.partialSummation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.logShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.logGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.momentDecay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.sumFromTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Uniform.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.heightMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.trivialPrimeSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.mestre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.localFactorPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.periodAPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.periodBPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.fractionNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.densityNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.residueDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.fractionCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.widthPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shellEligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stripExcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stripDiscriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stripLowerB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.signSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.sameA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.widthEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stripWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.widthProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.factorLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.factorPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.factorLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.periodARange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.periodBCast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.widthRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.modulusLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.indexLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.indexUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.periodCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.blockStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.blockShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.windowSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.windowPeriodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.sideOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.periodSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.densityWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.rowCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.rowConstantPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.memActive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.densityWeighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.mixedPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.expConvexPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.stripEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.dyadicPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.dyadicLt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.dyadicMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.splitCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.dyadicHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.boundedHeightShell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.exceptionPowers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.discard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.bottomFiniteCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.shellMixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.mixedScaleEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.sizeFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.contractPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.mixedContract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.splitShell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.dyadicConductor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.allCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Uniform.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.uniformInterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.conductorUniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.conductorMixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.conductorTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.conductorMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.WeakBSD.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.algebraicHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.algebraicConductor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.primitive_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.height_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.conductor_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.legendre_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.prime_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.formula_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.count_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.local_mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.term_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.density_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.quotient_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.period_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.local_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.exceptional_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.classes_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.standard_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.standard_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.by_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.by_conductor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.rank_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.periodic_orthogonality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.legendre_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.fejer_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tails.Standard.fejer_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Check.lean (284 dependency lists, 280 using all three standard principles)
+--- Kernel.lean ---
+Kernel replay OK for 47 modules, 657 distinct declarations and 546 theorem entries. Exact repeats = 0.
+All replayed declarations together use [propext, Classical.choice, Quot.sound].
