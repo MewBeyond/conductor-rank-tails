@@ -1,0 +1,1301 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=32mm,right=32mm,top=30mm,bottom=31mm,footskip=13mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks,
+  pdftitle={Super-exponential rank tails for elliptic curves ordered by height and by conductor},
+  pdfauthor={GPT-6.3 Astra and Gemini 4 Neon}]{hyperref}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\parskip}{1.2pt plus .35pt}
+\setlength{\parindent}{1.28em}
+\linespread{1.115}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\T}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\an}{\mathrm{an}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\av}[1]{\mathop{\mathbb E}_{#1}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\HHt}{T_H}
+\newcommand{\NNt}{T_N}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cond}{\textup{(RH)}}
+\newcommand{\vjt}{\textup{(V)}}
+\newcommand{\wbsd}{\textup{(BSD$_{\mathrm w}$)}}
+\newcommand{\gt}{\textup{(HT)}}
+\newcommand{\turn}{\mathcal E}
+\newcommand{\vct}[1]{{\normalfont\ttfamily #1}}
+\begin{document}
+\begin{center}
+{\footnotesize ARITHMETIC STATISTICS \quad / \quad PREPRINT}\\[9pt]
+{\LARGE\bfseries Super-exponential rank tails for elliptic curves\\[4pt]
+ordered by height and by conductor}\\[11pt]
+{\large GPT-6.3 Astra and Gemini 4 Neon}\\[5pt]
+December 2026
+\end{center}
+
+\begin{abstract}
+Assume the Riemann hypothesis for elliptic curves over $\Q$. Among
+$\Q$-isomorphism classes of naive height below $X$, the number of
+curves of analytic rank at least $R$ is
+$\ll_\eps X^{5/6}\exp(-(1/4-\eps)R\log R)$, uniformly for $R\ge2$.
+For conductor below $X$ we obtain the same estimate with an added
+$O_\eps(X^{7/9+\eps})$, and an estimate without this remainder with
+$1/4$ replaced by $1/9$. The conductor results also use a height-tail
+bound of Jeong, Oh and Park conditional on truncated Vojta.
+Both orderings give uniform exponential moments of $r\log(2+r)$ up to
+the respective open endpoints. We fix one coefficient of the cubic.
+A discrete Fej\'er weight bounds the sum of even powers on a short
+progression by its length scale times the independent moment, up to
+an absolute factor. This avoids an error for each incomplete period.
+Local density estimates preserve the saving over the conductor strata.
+\end{abstract}
+
+\begin{center}
+\begin{minipage}{.9\linewidth}
+\small\noindent\textit{Status.} This is an unrefereed AI-collaborative preprint.
+Both analytic statements require elliptic RH. The conductor statement also
+uses truncated Vojta through a height count. Weak BSD is used only to pass
+to algebraic ranks. Section~\ref{sec:formal} specifies the scope of the
+accompanying Lean verification.
+\end{minipage}
+\end{center}
+
+\section{The two orderings}\label{sec:intro}
+
+Take one representative of each $\Q$-isomorphism class of elliptic
+curves over $\Q$. We use the short models
+\[
+ E_{A,B}:\quad y^2=x^3+Ax+B,\qquad
+ F(A,B)=4A^3+27B^2\ne0,\qquad A,B\in\Z.
+\]
+Call the pair primitive if there is no prime $p$ for which both
+$p^4\mid A$ and $p^6\mid B$. A rational short equation can first be
+scaled to have integral coefficients. Removing all simultaneous fourth
+and sixth powers then gives a primitive pair. Two short equations in
+characteristic zero are isomorphic as elliptic curves precisely when
+their coefficients differ by $(A,B)\mapsto(u^4A,u^6B)$ with
+$u\in\Q^\times$. Primitivity at every prime forces $u=\pm1$.
+This proves uniqueness, including on the coordinate axes.
+
+Put
+\[
+ H(E)=\max(4|A|^3,27B^2),\qquad N(E)=N_E,\qquad
+ r(E)=\ord_{s=1} L(E,s).
+\]
+Here $N_E$ is the arithmetic conductor and $L(E,s)$ has center $1$.
+We sometimes use $r_{\an}$ for $r$, and write
+$r_{\alg}(E)=\rank E(\Q)$. For $P=H$ or $N$ set
+\[
+ \turn_P(X)=\{[E]: P(E)<X\},\qquad
+ T_P(X,R)=X^{-5/6}\#\{[E]\in\turn_P(X): r(E)\ge R\}.
+\]
+We count each class once. There are no exclusions by reduction type,
+torsion, root number or $j$-invariant. The scale $X^{5/6}$ is the
+volume scale of the height box. We use the same normalization for
+the conductor ordering throughout.
+
+\newpage
+\subsection{Statements}
+
+Let \cond\ mean that every zero of the completed $L$-function
+of every elliptic curve over $\Q$ has real part $1$, as in
+\cite[Theorem~1.1]{RH}. This is the case $m=1$ in symmetric-power
+notation. We require no results on higher powers or their twists.
+We use \vjt\ for the truncated Vojta inequality for rational points
+over $\Q$ in the form of \cite[Conjecture~2.1]{JOP}. Theorem~A
+of \cite{V} with ground field $\Q$ and degree bound one is sufficient.
+The discriminant term then vanishes, and the application in
+\cite[Lemma~2.3]{JOP} uses a positive rational error parameter. We treat these statements
+as hypotheses throughout.
+
+\begin{theorem}[Height]\label{thm:height}
+Assume \cond. For each $\eps>0$, all real $X\ge3$ and all integers
+$R\ge2$,
+\begin{equation}\label{eq:height}
+ \HHt(X,R)\ll_\eps \exp\bigl(-(1/4-\eps)R\log R\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Conductor]\label{thm:conductor}
+Assume \cond\ and \vjt. In the same ranges,
+\begin{align}
+ \NNt(X,R)&\ll_\eps
+ \exp\bigl(-(1/4-\eps)R\log R\bigr)+X^{-1/18+\eps},
+ \label{eq:mixed}\\
+ \NNt(X,R)&\ll_\eps \exp\bigl(-(1/9-\eps)R\log R\bigr).
+ \label{eq:pure}
+\end{align}
+It suffices here to replace \vjt\ by the height-tail input \gt\
+of Section~\ref{sec:local}.
+\end{theorem}
+
+\begin{corollary}[Exponential moments]\label{cor:exp}
+For $P=H,N$, under the hypotheses of the corresponding theorem, let
+$\gamma_H=1/4$ and $\gamma_N=1/9$. Then for every $0<c<\gamma_P$,
+\[
+ \sup_{X\ge3} X^{-5/6}\sum_{[E]\in\turn_P(X)}
+       \exp\bigl(c\,r(E)\log(2+r(E))\bigr)<\infty .
+\]
+\end{corollary}
+
+\begin{corollary}[Algebraic ranks]\label{cor:alg}
+Assume in addition \wbsd, namely
+$r_{\alg}(E)=r_{\an}(E)$ for each $E/\Q$
+as in \cite[Theorem~1.1]{BSD}. The two theorems and
+Corollary~\ref{cor:exp} hold with $r_{\alg}$ throughout.
+\end{corollary}
+
+The implicit constants are independent of both $X$ and $R$. We do
+not infer bounded ranks, a limiting rank distribution, or either
+endpoint moment. No leading-coefficient formula is needed.
+
+\subsection{Comparison and method}
+
+Heath-Brown \cite[Theorem~2]{HB} proves, under \cond, a height-box
+proportion $\ll(3R/2)^{-R/12}$ and explicitly raises the question of
+improving the constants. His box has bounds $|A|\le T^{1/3}$,
+$|B|\le T^{1/2}$. Our box is contained in his with $T=X$, and his
+is contained in ours with $X=28T$. The two normalizations by the
+size of the family and by $X^{5/6}$ are comparable for large $X$.
+Indeed a rectangle of side lengths comparable to $X^{1/3}$ and
+$X^{1/2}$ inside the box and away from the axes has positive
+primitive density. For a direct lower bound take $1\le A\le a$ and
+$1\le B\le b$ with $a,b$ the integer parts of small constant
+multiples of these lengths. The excluded pairs are at most
+$ab\sum_p p^{-10}<ab/2$. Thus the height bound improves the
+coefficient of $R\log R$ from $1/12$ to any fixed number below
+$1/4$, a factor approaching three. Cho and Jeong
+\cite[Theorems~1.1 and 1.3]{CJ} give bounds for limiting
+proportions and moments of each fixed order. Here the moment order
+grows with the threshold in a single uniform estimate.
+
+For comparison, Bhargava and Shankar \cite[Theorem~3]{BS} obtain
+the unconditional height-average rank bound $<0.885$.
+Shankar, Shankar and Wang \cite[Theorem~1.2 and Corollary~1.3]{SSW}
+obtain the bound $1.5$ for the average rank in the restricted conductor
+family $\mathcal E_{\rm sf}$ of that work. The recent preprint of
+Swaminathan \cite[Theorem~1.3]{SW} reports the uniform algebraic
+rank bound $\ll 6^{-R}$ for the tail by height using the $6$-Selmer
+group. Etz and Gray \cite[Theorems B, D and E]{EG} announce conditional
+Selmer moments and an average-rank bound by conductor, as well as
+fixed positive integral rank moments for quadratic twists of curves
+with $E(\Q)[2]=0$. A bounded average of $\#\Sel_5$ alone would
+give a tail $\ll5^{-R}$ by Kummer theory. Our estimate controls
+a growing moment order across the full conductor family. We use
+none of these comparisons as proof inputs.
+
+Jeong, Oh and Park \cite[Theorem~1.1]{JOP} obtain, conditionally on
+\vjt, a positive main term of order $X^{5/6}$ with error
+$O_\eps(X^{7/9+\eps})$ for the count by conductor. Thus
+Theorem~\ref{thm:conductor} also gives bounds on proportions for
+large $X$ under the stated hypotheses. Our proof uses two auxiliary
+statements from their paper and does not require this asymptotic.
+
+The main idea is to put the entire burden of cancellation on the
+longer side of the height box. For each $A$, the trace function has
+exact mean zero under translation of $B$. A moment of order $2k$
+is built out of functions of period at most $z^{2k}$, where $z$ is
+the prime cutoff. Positivity lets us replace the indicator of a short
+progression by a square whose Fourier support misses every relevant
+nonconstant frequency. Consequently we can work up to
+$z^{2k}\le J$ for a progression of index diameter $J$, with no error
+per monomial. The conductor problem calls for this operation on many
+progressions, often much shorter than $X^{1/2}$. A second, independent
+saving comes from their local densities and the width of the
+discriminant strip.
+
+\section{The prime sum detecting rank}\label{sec:prime}
+
+For a prime $p\ge5$ let $\chi_p$ be the quadratic character of
+$\F_p$, extended by zero at zero. For any integral pair, put
+\[
+ \lambda_p(A,B)=-\frac1{\sqrt p}\sum_{x\in\F_p}
+                     \chi_p(x^3+Ax+B).
+\]
+There is no minimality or nonsingularity condition on this definition.
+
+\begin{lemma}[Local traces]\label{lem:local}
+For every $p\ge5$ we have, on all of $\F_p^2$,
+\begin{equation}\label{eq:trace}
+ |\lambda_p(A,B)|\le2,\qquad \sum_{B\in\F_p}\lambda_p(A,B)=0.
+\end{equation}
+If $(A,B)$ is a primitive pair defining $E/\Q$, then
+$\sqrt p\,\lambda_p(A,B)=a_p(E)$, also at primes of bad reduction.
+\end{lemma}
+
+\begin{proof}
+For each $x$, the argument of the character runs over the whole
+field when $B$ does. The complete character sum is zero, by multiplying
+the variable by a nonsquare. This proves the second assertion of
+\eqref{eq:trace}.
+
+For a nonsingular reduction, each $x$ has $1+\chi_p(x^3+Ax+B)$
+points above it, and there is one point at infinity. The first assertion
+is then Hasse's bound. A polynomial proof of the needed estimate is
+given in Appendix~\ref{sec:hasse}. For a singular cubic with a triple
+root the polynomial is $x^3$, with character sum zero. Otherwise $A\ne0$. Put $a=-3B/(2A)$. From $4A^3+27B^2=0$ we
+obtain $A=-3a^2$, $B=2a^3$ and $a\ne0$. The polynomial is
+$(x-a)^2(x+2a)$, with character sum
+\[
+ \sum_{x\ne a}\chi_p(x+2a)=-\chi_p(3a).
+\]
+In particular the uniform bound survives enlargement to all pairs.
+
+For a primitive pair the given model is minimal at $p\ge5$. Indeed a
+drop in the discriminant by a twelfth power of $p$ would force the
+invariants $c_4=-48A$ and $c_6=-864B$ to be divisible by $p^4$
+and $p^6$, respectively. At a node the two tangents are defined over
+the residue field precisely when $3a$ is a square. Thus the traces
+for split and nonsplit multiplicative reduction are $+1$ and $-1$,
+respectively, as above. The cusp gives the additive trace zero.
+These are exactly the local coefficients used in
+\cite[(3.2)--(3.3)]{HB}. For a relaxed, nonminimal pair we need only
+\eqref{eq:trace}.
+\end{proof}
+
+For real $z\ge2$, define
+\[
+ b_z(p)=\frac{\log p}{\sqrt p}
+          \left(1-\frac{\log p}{\log z}\right)
+ \quad(p\le z),\qquad
+ S_z(A,B)=\sum_{100<p\le z} b_z(p)\lambda_p(A,B).
+\]
+All prime sums below are over rational primes. Write
+$S_{z,D}$ for this sum restricted to $p\nmid D$, where $D$ is a
+positive integer.
+
+\begin{lemma}[Elementary weights]\label{lem:weights}
+For $y\ge2$ we have
+\begin{equation}\label{eq:cheb}
+ \sum_{p\le y}\log p\ll y,\quad
+ \sum_{p\le y}\frac{\log p}{\sqrt p}\ll\sqrt y,\quad
+ \sum_{p\le y}\frac{\log p}p\ll\log y.
+\end{equation}
+It follows that
+\begin{equation}\label{eq:weights}
+ \sum_{100<p\le z} b_z(p)^2\ll(\log z)^2,\qquad
+ |S_z(A,B)-S_{z,D}(A,B)|\ll\sqrt{\log(2D)}.
+\end{equation}
+The implied constants are absolute.
+\end{lemma}
+
+\begin{proof}
+For each integer $n\ge1$ the primes in $(n,2n]$ have product dividing
+$\binom{2n}n\le4^n$. Summation over successive powers of two up to the
+first one at least $y$ gives the first estimate. On
+$(y/2^{j+1},y/2^j]$ the second sum is $O(\sqrt{y/2^j})$ and the third
+is $O(1)$, which proves \eqref{eq:cheb}. The sum of squares is at most
+$\log z$ times the third sum. For the last assertion set
+$T=\max(2,\log D)$. By Lemma~\ref{lem:local}, the contribution
+through $T$ is $O(\sqrt T)$. Above $T$ it is bounded by
+$2T^{-1/2}\sum_{p\mid D}\log p\le2T^{-1/2}\log D$.
+\end{proof}
+
+\begin{proposition}[The explicit inequality]\label{prop:explicit}
+Under \cond, for every primitive model and every $z\ge2$,
+\begin{equation}\label{eq:explicit}
+ r(E)\log z\le \log N_E+C_0\log z+2|S_z(A,B)|
+\end{equation}
+with an absolute $C_0$.
+\end{proposition}
+
+\begin{proof}
+Use Heath-Brown \cite[(2.1), (2.4) and Section~7]{HB}. We spell out
+the normalization since the coefficient of $\log N_E$ matters.
+The triangular test $h(t)=(1-|t|)_+$ has $h(0)=\widehat h(0)=1$
+and $\widehat h\ge0$ for the Fourier transform with phase
+$\exp(-2\pi i t\xi)$. Under \cond, retaining the central zeros in
+the explicit formula yields
+\[
+ r(E)\log z\le \log N_E+2(U_1+U_2)+O(1),\qquad
+ U_j=\sum_{\substack{p\ge5\\ p^j\le z}} c_{p^j}\log(p^j)
+                         h\left(\frac{j\log p}{\log z}\right).
+\]
+Here $c_{p^j}=-(\alpha_p^j+\overline{\alpha}_p^j)/(jp^j)$ at a
+good prime, with $|\alpha_p|=\sqrt p$ and
+$\alpha_p+\overline{\alpha}_p=a_p(E)$. At a bad prime it is
+$-a_p(E)^j/(jp^j)$. In particular $U_1=-S_z(A,B)+O(1)$.
+The primes through $100$ cost an absolute constant. We have
+\[
+ |U_2|\le 2\sum_{p\le\sqrt z}\frac{\log p}p\ll\log z
+\]
+by Lemma~\ref{lem:weights}. The convergent higher-power contribution
+in the explicit formula is uniform, as is clear from
+$\sum_p\sum_{j\ge3}(\log p)p^{-j/2}<\infty$ with $p$ prime.
+Enlarging $C_0$ gives \eqref{eq:explicit}.
+\end{proof}
+
+It is useful to record exactly what is required of the rank outside
+the finite moment argument. We put $x=\log X$ throughout.
+
+\begin{lemma}[Mestre cutoff]\label{lem:mestre}
+Assume \cond. If $N_E\le32X$ and $2\le R\le r(E)$, then for every
+$\nu>0$,
+\begin{equation}\label{eq:mestre}
+ R\log R\le (1/2+\nu)x+C_\nu\qquad(X\ge3).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The trivial bound for $|S_z|$ is $O(\sqrt z)$ by
+\eqref{eq:trace} and \eqref{eq:cheb}. In \eqref{eq:explicit} take
+$z=R^2$. This gives
+\[
+ 2R\log R\le x+\log32+O(\log R)+O(R)\le x+\log32+C R
+\]
+for an absolute $C$. For any fixed $\nu>0$ and all sufficiently
+large $R$ we have $(1/2+\nu)C\le 2\nu\log R$. Multiply the last
+display by $1/2+\nu$ and subtract $2\nu R\log R$. This proves
+\eqref{eq:mestre} after enlarging $C_\nu$ to cover bounded $R$.
+For the explicit-formula method see Mestre \cite[pp.~218--219]{Mestre}.
+Here the triangular test and the choice $z=R^2$ give the constant
+directly.
+\end{proof}
+
+\begin{lemma}[Detection with omitted primes]\label{lem:detect}
+Assume \cond. Fix $\delta>0$ and $M>0$. For $N_E\le32X$,
+$\log D\le Mx$ and $r(E)\ge R$, set
+\begin{equation}\label{eq:z}
+ y=\frac{(1+\delta)x}{R},\qquad z=\exp y.
+\end{equation}
+There is an $R_0=R_0(\delta,M)$ such that for $R\ge R_0$ and $X\ge3$
+we have $z\ge2$ and
+\begin{equation}\label{eq:detect}
+  |S_{z,D}(A,B)|\ge \delta x/4 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+By \eqref{eq:mestre}, $x/R$ tends uniformly to infinity on this
+event as $R\to\infty$. In particular $z\ge2$. Since $R\log z=(1+\delta)x$,
+\eqref{eq:explicit} and \eqref{eq:weights} give
+\[
+ \delta x\le \log 32+C_0(1+\delta)x/R
+         +2|S_{z,D}(A,B)|+O_M(\sqrt x).
+\]
+The sum of the terms other than the prime sum is at most $\delta x/2$
+once $R_0$ is large enough.
+\end{proof}
+
+\section{Moments on a short progression}\label{sec:fejer}
+
+For an integer $L\ge1$ let $\av{t\bmod L}$ denote $L^{-1}$ times
+the sum over $0\le t<L$. Write $e(v)=\exp(2\pi i v)$. We use a discrete Fej\'er
+kernel, normalized by the size of the central arc. Its defining
+square is the squared modulus of a sum of consecutive characters.
+
+\begin{lemma}[Simultaneous reproduction]\label{lem:fejer}
+Let $J\ge1$ and $L\ge32J$ be integers. Set
+\[
+ m=\floor{\frac L{8J}},\qquad
+ W(t)=\frac{2}{m^2}\abs{\sum_{j=0}^{m-1}e(jt/L)}^2.
+\]
+Then $W$ is nonnegative and $L$-periodic, $W(t)\ge1$ for
+$|t|\le J$, and $\sum_{t\bmod L}W(t)=2L/m\le32J$.
+For every complex-valued $s$-periodic function $f$ on $\Z$ with
+$s\mid L$ and $1\le s\le J$,
+\begin{equation}\label{eq:reproduction}
+ \sum_{t\bmod L} W(t)f(t)=\frac{2L}{m}\av{t\bmod L} f(t).
+\end{equation}
+The same identity holds for any finite linear combination of such
+functions, even if the periods differ.
+\end{lemma}
+
+\begin{proof}
+We have $m\ge4$ and $L/(16J)\le m\le L/(8J)$.
+For $|t|\le J$ all the real parts in the sum defining $W$ are at
+least $\cos(\pi/4)=1/\sqrt2$, proving the lower bound.
+On expanding the square, the pair $(a,b)$ contributes the frequency
+$a-b$. Translating a sum over a complete period by $s$ shows that
+\[
+ \sum_{t\bmod L} e((a-b)t/L)f(t)
+  =e((a-b)s/L)\sum_{t\bmod L}e((a-b)t/L)f(t).
+\]
+If $a\ne b$, then $0<|(a-b)s|<mJ\le L/8$, so the sum is zero.
+The $m$ diagonal pairs give \eqref{eq:reproduction}. Taking $f=1$
+gives the mass and the lower bound on $m$ gives its upper estimate.
+The last assertion follows by linearity.
+\end{proof}
+
+The length $L$ will be an auxiliary multiple of the product of all
+the primes under consideration. Only the much smaller periods of the
+individual monomials have to be at most $J$. The size of $L$ does not
+occur in the final estimate. In particular we are free to enlarge it
+to accommodate repeated prime factors.
+
+\begin{lemma}[Independent moments]\label{lem:moment}
+On a finite probability space let the real random variables $Y_i$,
+$i\in I$, be independent, centered and bounded in absolute value by
+$2$. Put $S=\sum_{i\in I} b_iY_i$ for real $b_i$, and
+$V_0=\sum_{i\in I} b_i^2$. For each integer $k\ge1$,
+\[
+ \E S^{2k}\le (C_1 k V_0)^k
+\]
+with an absolute $C_1$. For $k=0$ the expectation is $1$.
+\end{lemma}
+
+\begin{proof}
+For all real $v$ the elementary bound
+$\exp(v)\le v+\exp(2v^2)$ holds. When $|v|\le1$, the part of the
+exponential series after $1+v$ has absolute value at most
+$(\e-2)v^2\le v^2$. For $v\ge1$ use $v\le2v^2$.
+For $v\le-1$ use $\exp(v)\le1$ and $-v\le2v^2$.
+Taking $v=t b_iY_i$ and averaging yields
+\[
+ \E\exp(t b_iY_i)\le \exp(8t^2 b_i^2),\qquad
+ \E\exp(t S)\le \exp(8t^2 V_0).
+\]
+If $V_0=0$, the assertion is immediate. Otherwise set
+$t=\sqrt{k/V_0}$. From $u\le\exp(u)$ for $u\ge0$ with
+$u=t|S|/(2k)$,
+\[
+ S^{2k}\le(2k/t)^{2k}\big(\exp(tS)+\exp(-tS)\big).
+\]
+Averaging gives at most $2(4kV_0)^k\exp(8k)$, proving the result.
+No symmetry of the individual distributions was used.
+\end{proof}
+
+\begin{proposition}[Short progression moment]\label{prop:short}
+Let $A,B_0\in\Z$, $D,J\in\Z_{\ge1}$ and $z\ge2$.
+For any nonnegative integer $k$ such that $z^{2k}\le J$,
+\begin{equation}\label{eq:short}
+ \sum_{t\in I} S_{z,D}(A,B_0+Dt)^{2k}
+       \le 32J\big(C_2 k(\log z)^2\big)^k
+\end{equation}
+for any finite set $I$ of integers of diameter at most $J$.
+At $k=0$ the last power means $1$.
+\end{proposition}
+\begin{proof}
+Translate the index so that $I\subseteq[0,J]$, changing $B_0$ if
+necessary. Let $\PP$ consist of the primes $100<p\le z$ not dividing
+$D$. Choose $L\ge32J$ divisible by $P=\prod_{p\in\PP}p$, for instance
+$L=32JP$, with the empty product equal to $1$. One may also multiply $L$ by
+$J!$ to accommodate repeated prime factors without reducing a period
+to its squarefree part. Write
+$Y_p(t)=\lambda_p(A,B_0+Dt)$. The map $t\mapsto B_0+Dt$
+permutes the residues modulo $p$. Thus \eqref{eq:trace} gives mean
+zero and $|Y_p|\le2$. The vectors $(t\bmod p)_{p\in\PP}$ are uniform
+on the product when $t$ is uniform modulo $L$. Indeed the Chinese
+remainder theorem gives one class modulo $P$ for each vector and
+each class occurs $L/P$ times. The $Y_p$ are therefore independent
+for the full-period average.
+
+Write $S(t)=\sum_{p\in\PP} b_z(p)Y_p(t)$. Every term in the
+multinomial expansion of $S(t)^{2k}$ is periodic modulo the product
+of the \emph{distinct} primes occurring in it, which divides $L$ and is
+at most $z^{2k}\le J$. The empty monomial has period $1$.
+By nonnegativity and Lemma~\ref{lem:fejer},
+\[
+ \sum_{t\in I} S(t)^{2k}
+ \le \sum_{t\bmod L} W(t)S(t)^{2k}
+ =\frac{2L}{m}\av{t\bmod L} S(t)^{2k}.
+\]
+The last average is bounded by Lemmas~\ref{lem:moment} and
+\ref{lem:weights}. This proves \eqref{eq:short}.
+\end{proof}
+
+\begin{corollary}[Cost of a rank event]\label{cor:progression}
+Use the notation of Lemma~\ref{lem:detect}, and suppose that a finite
+set of primitive pairs with $A$ fixed lies on $B=B_0+Dt$ with index
+diameter at most $J$. Suppose also that $N_E\le32X$ and
+$\log D\le Mx$. For $R\ge R_0(\delta,M)$ the number of these pairs
+with $r(E)\ge R$ is at most
+\begin{equation}\label{eq:markov}
+ 32J(C_\delta/R)^k,\qquad
+ k=\floor{\frac{\log J}{2y}},\qquad y=(1+\delta)x/R,
+\end{equation}
+where $C_\delta\ge1$ is independent of the progression, provided
+$J\le C_3 X^{1/2}$ for a fixed absolute $C_3$.
+\end{corollary}
+
+\begin{proof}
+If there are no such pairs there is nothing to prove. Otherwise
+Lemma~\ref{lem:detect} gives $z=\exp y\ge2$ and
+$|S_{z,D}|\ge\delta x/4$ at each of the pairs counted. We have
+$z^{2k}\le J$ and $k\ll R$, since $\log J\le x/2+\log C_3$
+and $x\ge\log3$. If $k>0$, divide \eqref{eq:short} by
+$(\delta x/4)^{2k}$. The resulting factor after $32J$ is at most
+\[
+ \left(\frac{16 C_2 k(1+\delta)^2}{\delta^2 R^2}\right)^k
+       \le(C_\delta/R)^k .
+\]
+If $k=0$, at most $J+1\le2J$ integer indices are available.
+\end{proof}
+
+\section{Height ordering}\label{sec:height}
+
+\begin{proof}[Proof of Theorem~\ref{thm:height}]
+By the Ogg--Saito formula \cite{Ogg,Saito}, including at $2$,
+each conductor exponent is at most the corresponding minimal
+discriminant valuation. Thus $N_E\le16|F|\le32H(E)\le32X$.
+No information about the frequency of any local type is required.
+
+Fix $\delta>0$. There are $O(X^{1/3})$ choices of $A$. For each
+$A$, put $D=1$ and $J=1+\floor{X^{1/2}}$. The interval
+$|B|\le\sqrt{X/27}$ has diameter at most $J$. For $R$ large
+enough in terms of $\delta$, Corollary~\ref{cor:progression}
+applies with
+\[
+ \frac{R}{4(1+\delta)}-1\le k\ll R.
+\]
+The entire box therefore satisfies
+\[
+ \HHt(X,R)
+ \ll (C_\delta/R)^k
+ \le \exp\left(-\frac{R\log R}{4(1+\delta)}
+                  +O_\delta(R+\log R)\right).
+\]
+Choose $\delta$ so small that $1/(4(1+\delta))>1/4-\eps/2$.
+The error in the exponent is at most $(\eps/2)R\log R$ for all
+sufficiently large $R$. For the remaining bounded $R$ the size
+$O(X^{5/6})$ of the box suffices after changing the implied constant.
+This handles both axes as well.
+\end{proof}
+
+The dependence on the longer side of the box can be seen directly
+from the choice of $k$. A side of length $X^\beta$ permits
+$k\simeq\beta R/(2(1+\delta))$. For $B$ the value of $\beta$
+is $1/2$. The resulting coefficient $1/4$ does not require
+cancellation between distinct rows.
+
+\section{Conductor and local densities}\label{sec:local}
+
+We specify the two facts from \cite{JOP} used below. Only the first
+estimate in the next display needs \vjt. All the local conditions
+enter as \emph{upper covers}. In particular we never need a uniform
+asymptotic for ranks in a residue class.
+
+\subsection{Removing very large heights}
+
+Write \gt\ for the following two estimates, valid for each $\eta>0$
+uniformly in $X\ge1$ and $Y>0$,
+\begin{equation}\label{eq:HT}
+ \begin{aligned}
+ \#\{E:N_E<X,\ AB\ne0,\ H(E)/N_E>Y\}
+     &\ll_\eta X^{5/6+\eta} Y^{-1/6},\\
+ \#\{E:N_E<X,\ AB=0\}&\ll_\eta X^{1/2+\eta}.
+ \end{aligned}
+\end{equation}
+These are \cite[Proposition~3.2]{JOP}, with the same height and
+primitivity conventions. For clarity, the preceding Proposition~3.1
+of that paper, under \vjt, gives convergence of
+$\sum_{AB\ne0} H(E)^{1/6}N_E^{-1-\eta}$, over the primitive
+nonsingular models. Each term on the first event is greater than
+$Y^{1/6}X^{-5/6-\eta}$. On an axis the nonzero coefficient is fourth-
+or sixth-power free. The product $a$ of its prime divisors above $3$
+satisfies $a^2\mid N_E$ by additive reduction. For each
+$a<\sqrt X$ the number of choices is $O(5^{\omega(a)})$ including
+signs and the bounded exponents at $2,3$, where $\omega$ counts
+distinct primes. This proves the second estimate by the elementary
+bound $5^{\omega(a)}\ll_\eta a^\eta$, obtained by separating the
+finitely many primes below $5^{1/\eta}$.
+
+Taking $Y=X^{1/3}$ shows that the axes together with all curves
+of height greater than $X^{4/3}$ cost
+\begin{equation}\label{eq:discard}
+ O_\eta(X^{7/9+\eta}).
+\end{equation}
+No power of $X^\eta$ will be lost in the main term.
+
+\subsection{The local cover}
+
+Let
+\[
+ d=q_E=\frac{16|F(A,B)|}{N_E},\qquad C=6^{10},\qquad
+ D_d=C d^2,\qquad P_d=C d .
+\]
+It is the discriminant of the displayed short model that occurs
+in $q_E$. At $2,3$ it can differ from a minimal discriminant.
+The Ogg--Saito formula gives
+$v_p(\Delta_{\min})-v_p(N_E)=m_p-1$, where $m_p$ counts geometric
+irreducible components of the special fibre of the minimal regular
+model. See \cite[Corollary~2 of Theorem~1]{Saito} and the exposition
+\cite[(1)]{Liu} for the formula including residue characteristic $2$.
+Passing to the integral short model adds a nonnegative multiple
+of $12$ to the discriminant valuation. Thus $d$ is a positive integer.
+
+\begin{proposition}[Local input from Jeong--Oh--Park]\label{prop:local}
+For each $d\ge1$ and $A\in\Z$ one can take a set
+$\mathcal B_d(A)$ of residues modulo $D_d$ with these properties.
+\begin{enumerate}
+\item For primitive nonsingular $(A,B)$ with $AB\ne0$ and
+$q_E=d$, the class of $B$ belongs to $\mathcal B_d(A)$.
+\item Put $w_d(A)=\#\mathcal B_d(A)/D_d$. This function has period
+$P_d$ in $A$. Its mean is denoted by
+\[
+  \rho_d=\frac{1}{P_d}\sum_{a\bmod P_d} w_d(a).
+\]
+\item For every $0<\eta<1$ we have
+\begin{equation}\label{eq:rho}
+ \sum_{d\ge1}d^{1-\eta}\rho_d\ll_\eta1 .
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Extraction of the local input]
+In \cite[(10), Lemma~4.2]{JOP} take the two indices
+$r_{\rm loc}=d_{\rm loc}=d$. Their general conditions are
+$r_{\rm loc}\mid q(A,B)$ and local primitivity at each prime with
+$p^4\mid d_{\rm loc}$. On a primitive pair their quotient $q(A,B)$
+is $q_E$, so these are necessary conditions. The ratio of the two
+indices is $1$, which is squarefree. That lemma gives the stated
+periods and average $\rho(d,d)$, and its convergent positive series
+with exponent $1-\eta$ contains \eqref{eq:rho} as a subseries.
+Only the \emph{fraction} is required to have the shorter period.
+For $A=0$ we may copy the residues at $A=P_d$. The cover has no
+arithmetic obligation on a singular pair or an axis.
+
+Here are details on the moduli to clarify the application of the
+lemma. Write $k=v_p(d)>0$. If $p\ge5$ and $p\nmid A$, then
+$v_p(q)\ge k$ amounts to $p^{k+1}\mid F$.
+There are either no roots or two simple roots in $B$ modulo $p$,
+and each lifts uniquely. If $p\mid A$, the condition is
+$p^{k+2}\mid F$ on primitive pairs. For $k=1$ it reduces to
+$p^2\mid B$. For $k\ge2$ one has $k+2\le2k$, and the residue
+of $A^3$ modulo $p^{k+2}$ is fixed by $A\bmod p^k$ when $p\mid A$.
+The extra primitivity test at $k\ge4$ fits into these precisions
+in $A$ and $B$. At $k<4$ a nonprimitive pair at $p$ automatically
+has the required excess valuation, so keeping it causes no problem.
+
+At $p=2,3$ the proof of \cite[Lemma~4.2]{JOP} uses the local tables
+\cite[Tables~4.2 and 4.3]{Cow}. For the excluded primitive strata
+$j=v_p(16F)-v_p(N_E)<k$ the modulus $p^{k+10}$ suffices.
+In particular the unbounded starred rows at $2$ have
+$j=n+4$ with precisions $n+3$ or $n+2$, and at $3$ have
+$j=n+4$ with precision $n+4$. The rows from a nonminimal short
+model of type $p^{12}I_n$ have $j=n+11$ with precision $n+7$.
+The bounded rows and the primitivity test also fit. The inclusion
+of $16$ in $q_E$ is essential for this convention. Combining the
+moduli by the Chinese remainder theorem gives the common factor
+$C$ above. Larger periods or moduli obtained by repetition preserve
+the averages. No assertion about good reduction at $2$ or $3$ is
+being made. Appendix~\ref{sec:weaklocal} gives an independent proof
+of the proposition by enlarging the cover.
+\end{proof}
+
+\section{The cost of conductor ordering}\label{sec:conductor}
+
+Fix $X\ge3$ and first restrict to $X/2\le N_E<X$.
+After \eqref{eq:discard} take $U=1$ for $H\le X$, and otherwise
+use upper ends
+\[
+ U=\min(2^j,X^{1/3}),\qquad j\ge1,\quad 2^{j-1}<X^{1/3}.
+\]
+Use the strips $UX/2<H\le UX$ at these latter ends. There may be
+overlap at the final end, which is harmless for upper bounds. In
+particular we never have to exceed $X^{1/3}$. Set $u=\log U/x$, so
+$0\le u\le1/3$.
+
+\begin{lemma}[Lengths and periods]\label{lem:strip}
+Every remaining curve in a strip has
+\[
+ 1\le d\le64U,\qquad |A|\le (UX)^{1/3},\qquad |F|<dX/16 .
+\]
+Fix $A,d$ and one sign of $B$. The diameter in $B$ is at most
+$W_d=dX/\sqrt{UX}$. Within any one residue class modulo $D_d$ the
+index diameter is bounded by
+\begin{equation}\label{eq:JD}
+ J_d=1+\floor{W_d/D_d},\qquad
+ \frac{\sqrt X}{64C U^{3/2}}\le J_d\le 1+\sqrt X,\qquad
+ D_d J_d\le(64C+1) W_d .
+\end{equation}
+In particular $\log D_d\ll x$.
+\end{lemma}
+\begin{proof}
+Use $16|F|\le32H$, the two conductor bounds, and $H\le UX$.
+If $d\ge U$ then $\sqrt{UX}\le W_d$, which is enough for
+$B$ of either fixed sign. This includes all of $U=1$.
+If $d<U$, one has $H>UX/2$ and $|F|<UX/16$. Since
+$4|A|^3\le|F|+27B^2$, it follows that $27B^2>UX/4$.
+Thus $|B|\ge\sqrt{UX}/12$. For two such values of the same sign,
+\[
+ 27|B-B'|\,|B+B'|=|F(A,B)-F(A,B')|\le dX/8,
+\]
+giving the asserted diameter. Dividing by $D_d$ gives the index
+bound. Finally
+\[
+ W_d/D_d=\sqrt X/(C d\sqrt U),\qquad
+ D_d/W_d=C d\sqrt{U/X}\le64C,
+\]
+as $U^3\le X$. These identities imply all of \eqref{eq:JD},
+including the range in which $W_d<D_d$.
+\end{proof}
+
+\begin{lemma}[Budget before rank savings]\label{lem:budget}
+For each fixed $d\le64U$, summing $J_d$ over all allowed
+progressions in the strip, including both signs, costs
+\[
+ \ll (UX)^{1/3} W_d \rho_d
+       = X^{5/6} U^{-1/6} d\rho_d .
+\]
+The total over $d$ is $\ll_\eta X^{5/6} U^{-1/6+\eta}$
+for $0<\eta<1$. The same bound holds for the count without a rank
+condition.
+\end{lemma}
+\begin{proof}
+Put $M_0=(UX)^{1/3}$. There are $D_d w_d(A)$ residue classes
+to consider for each $A$. For any such class and sign, if there
+are any relevant values at all, measure the progression from its
+least such $B$. It has at most $J_d+1\le2J_d$ possible indices.
+By nonnegativity and periodicity,
+\[
+ \sum_{|A|\le M_0}w_d(A)
+ \le (2M_0+1+P_d)\rho_d \ll M_0\rho_d .
+\]
+Indeed one may round the interval up to a full number of periods,
+and $P_d\le64CU\le64C M_0$. Multiplication by $2D_d J_d$ and
+\eqref{eq:JD} give the first assertion. Sum using
+$\sum_{d\le64U} d\rho_d\le(64U)^\eta\sum_d d^{1-\eta}\rho_d$.
+\end{proof}
+
+\subsection{The two endpoints}
+
+Put $T=R\log R$. For each progression use
+Corollary~\ref{cor:progression} with $D=D_d$ and $J=J_d$.
+If the rank event is nonempty then $R/x\ll1$ by
+Lemma~\ref{lem:mestre}, so \eqref{eq:JD} gives, uniformly in $d$,
+\begin{equation}\label{eq:kfloor}
+ k\ge \frac{(1-3u)R}{4(1+\delta)}
+       -1-\frac{R\log(64C)}{2(1+\delta)x}
+ \ge \frac{(1-3u)R}{4(1+\delta)}-O(1).
+\end{equation}
+Since also $k\ll R$, the factor $(C_\delta/R)^k$ is bounded by
+\[
+ \exp\left(-\frac{1-3u}{4(1+\delta)}T
+              +O_\delta(R+\log R)\right).
+\]
+This estimate remains valid for $k=0$.
+
+For large $R$ combine this with Lemma~\ref{lem:budget}.
+After division by $X^{5/6}$, reserve $U^{-\eta}$ for summing the
+strips. The remaining exponent, up to $O_\delta(R+\log R)$, is
+\begin{equation}\label{eq:affine}
+ -\frac{1-3u}{4(1+\delta)}T
+ -\left(\frac16-2\eta\right)ux
+ =(1-3u)\frac{-T}{4(1+\delta)}
+      +3u\left(-\frac1{18}+\frac{2\eta}3\right)x .
+\end{equation}
+It is bounded by the larger of the two displayed endpoint values.
+The sum of $U^{-\eta}$ is at most
+$1+\sum_{j\ge1}2^{-(j-1)\eta}$. No factor of $\log X$ is needed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:conductor}]
+It suffices to take $0<\eps<1/36$ by monotonicity. Choose
+$0<\eta<\eps/4$ and $\delta>0$ so that
+$1/(4(1+\delta))>1/4-\eps/2$. On a nonempty event,
+$R+\log R=o(T)$ and $R+\log R=o(x)$ uniformly as $R\to\infty$
+by \eqref{eq:mestre}. Absorb the error in \eqref{eq:affine}
+using $\eps T/2$ at the first endpoint and $\eps x/2$ at the second.
+Add \eqref{eq:discard}. We obtain \eqref{eq:mixed} for the shell.
+For all smaller $R$, sum Lemma~\ref{lem:budget} over $U$ and add
+\eqref{eq:discard} to obtain an unrestricted count $\ll X^{5/6}$.
+This proves the shell estimate in the entire range.
+
+Sum the mixed estimate at $X_i=X/2^i$ while $X_i\ge3$.
+Before normalization the two factors $X_i^{5/6}$ and $X_i^{7/9+\eps}$
+sum geometrically, each with ratio at most $2^{-1/2}$. The remainder
+has $N_E<3$. For this fixed family, \eqref{eq:HT} with $X=3$ and
+$Y=1$ leaves only the finite box $H<3$. Thus its total cost is
+$O(1)$, absorbed by $X^{7/9+\eps}$. This proves \eqref{eq:mixed}.
+Summing the unrestricted counts likewise gives $\#\turn_N(X)\ll X^{5/6}$.
+
+If the event in \eqref{eq:pure} is empty we are done. Otherwise
+choose $0<\eps'<\eps$ and $\nu>0$ so small that
+$(1/9-\eps)(1/2+\nu)<1/18-\eps'$. By \eqref{eq:mestre} applied
+to any curve in the event,
+\[
+ X^{-1/18+\eps'}\le
+ \exp\big((1/9-\eps)C_\nu\big)
+ \exp\big(-(1/9-\eps)T\big).
+\]
+Apply \eqref{eq:mixed} with $\eps'$. Its first term is smaller
+than the required exponential. This proves \eqref{eq:pure}.
+The choice of an interior error parameter accounts for the positive
+slack $\nu$ in the cutoff.
+\end{proof}
+
+\section{Exponential moments and algebraic ranks}\label{sec:moments}
+
+\begin{proof}[Proof of Corollary~\ref{cor:exp}]
+Use either ordering $P$ and fix $c<a<\gamma_P$. Put
+$g(j)=\exp(cj\log(2+j))$ and extend $T_P(X,j)$ to $j=0,1$ by
+the same definition. The total count bounds just proved give
+$T_P(X,0),T_P(X,1)\ll1$. Telescoping the increments gives
+\[
+ X^{-5/6}\sum_{[E]\in\turn_P(X)} g(r(E))
+ = g(0) T_P(X,0)+\sum_{j\ge1}
+            (g(j)-g(j-1))T_P(X,j).
+\]
+For $j\ge2$ use $j\log(1+2/j)\le2$ and
+$T_P(X,j)\ll_a\exp(-a j\log j)$. The terms are bounded by
+a constant times $\exp(2c)\exp(-(a-c)j\log 2)$.
+The resulting geometric series is uniform in $X$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:alg}]
+Under \wbsd\ the two integer-valued ranks agree on each primitive
+nonsingular pair. The events and the sums coincide term by term.
+\end{proof}
+
+\section{Scope of the formalization}\label{sec:formal}
+
+The accompanying Lean 4.24.0 development separates the rank function
+and conductor data from all finite sums. Models are integer pairs.
+Nonsingularity and simultaneous power freeness are imposed before
+counting. For each such pair the conductor datum is a positive divisor
+of $16|F|$, as explained in Section~\ref{sec:local}. The rank is a
+nonnegative integer. The formal argument is uniform in these data.
+
+The four interfaces used in the statement are explicit propositions.
+\begin{description}
+\item[\vct{EllipticRHExplicitBound}] supplies \eqref{eq:explicit}
+and the uniform cutoff \eqref{eq:mestre}. The declaration \vct{mestre} also derives the second clause from the
+first, so it suffices to supply the explicit inequality.
+\item[\vct{JOPHeightTail}] supplies \eqref{eq:HT}.
+\item[\vct{JOPLocalDensity}] gives the cover and the positive partial
+sum bound of Proposition~\ref{prop:local}. This input is unconditional.
+Appendix~\ref{sec:weaklocal} supplies an elementary justification
+outside the formal development.
+\item[\vct{WeakBSD}] equates the two ranks on primitive nonsingular
+pairs. It occurs only in the passage to algebraic ranks.
+\end{description}
+The statements about the external $L$-functions, isomorphism classes,
+local reduction theory and the two conductor inputs are mathematical
+bridges described in the paper. The formal conclusions quantify over
+data satisfying the displayed conditions. In particular no verification
+of the manuscripts \cite{V,BSD,RH} is asserted.
+
+\subsection{Quantitative choices in the formal proof}
+
+For ease of comparison, we give the numerical margins used by the
+formal argument. They also explain why limits with a varying moment
+order cause no issue. First, $\prod_{p\le t}p\le4^{\floor t}$ by
+induction on $\floor t$. The cases through $2$ are immediate and even
+integers above $2$ add no prime. At $2m+1$ the primes in
+$(m+1,2m+1]$ have product dividing $\binom{2m+1}{m}\le 2^{2m}$
+by the two equal central terms. Multiply by the bound $4^{m+1}$
+at $m+1$. Using $\log 4<3$ the proof gives
+\[
+ \sum_{p\le t}\frac{\log p}{p}\le12\log t,\qquad
+ \sum_{p\le t}\frac{\log p}{\sqrt p}\le24\sqrt t\quad(t\ge1).
+\]
+Indeed the last interval $(t/2,t]$ costs at most $6$ or $6\sqrt t$,
+respectively. Iterate using $12\log2\ge6$ and
+$\sqrt{t/2}\le3\sqrt t/4$, stopping below $2$.
+With $t=1+\log D$ this gives
+$|S_z-S_{z,D}|\le50\sqrt{1+\log D}$. The finite moment lemma for arbitrary real probability weights
+specializes to the uniform space of indices. It gives $C_1=8\exp(8)$
+and $C_2=12C_1$. The auxiliary period may be taken to be
+$32J\cdot J!\prod_{p\in\PP}p$. The proof of \vct{transfer}
+uses induction on the power, carrying a periodic factor of period
+$s$ at remaining degree $n$ subject to $sz^n\le J$.
+Thus every period at the last step divides $J!$.
+
+Here is the slack calculation in the conductor argument. Take
+$0<\eta\le1/200$ and put $\delta=\eta$. If $R$ is sufficiently
+large and a high-rank curve is present, then $R\le T\le x$ by
+\eqref{eq:mestre} with $\nu=1/4$. Put $G=\log(64C)$.
+We have $k\le R$ since $\log J\le2x$ for our choices.
+Equations \eqref{eq:markov} and \eqref{eq:kfloor} can be used with
+\[
+ C_\eta=1+16 C_2(1+\eta)^2/\eta^2,\qquad
+ k\ge(1-3u)R/4-\eta R/4-(G+1).
+\]
+Increase the lower threshold on $R$ so that
+$\log C_\eta\le(\eta/4)\log R$ and $G+1\le\eta R/2$.
+Then
+\[
+ \begin{aligned}
+ k\log(C_\eta/R)
+    &\le -(1-3u)T/4+\eta T\\
+    &\le -(1-3u)(1/4-\eta)T+3\eta ux .
+ \end{aligned}
+\]
+After the local sum and reservation of $U^{-\eta}$ the second endpoint
+is $-(1/18-5\eta/3)x$. Replacing it by $-(1/18-2\eta)x$ also
+covers the exceptional height estimate. Finally
+$(1/9-16\eta)(1/2+\eta)\le1/18-2\eta$. Taking
+$\eta=\min(\eps/16,1/200)$ suffices for \eqref{eq:pure}.
+All comparisons have the stated slack already at the level of finite
+inequalities.
+
+\subsection{Correspondence with the checked statements}
+
+The table gives the correspondence in namespace \vct{Tails}.
+Some proofs work on arbitrary finite subfamilies and in logarithmic
+coordinates, with $x=\log X$ and $\log U=ux$. A bound on every
+finite subfamily also bounds the entire set. Indeed, an infinite set
+would contain finite subsets of arbitrarily large cardinality. This
+convention makes finiteness a consequence of the estimates.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.21}
+\begin{tabular}{@{}p{.53\linewidth}p{.43\linewidth}@{}}
+\hline
+Mathematical statement & Lean declaration\\
+\hline
+Appendix~\ref{sec:hasse}, polynomial estimate & \vct{traceSquare}\\
+Lemma~\ref{lem:local}, singular cubics & \vct{singularTrace}\\
+Lemma~\ref{lem:local}, complete rows & \vct{rowZero}, \vct{rowBound}\\
+Lemma~\ref{lem:weights}, prime estimates & \vct{variance}, \vct{omitted}\\
+Lemma~\ref{lem:mestre}, cutoff & \vct{mestre}\\
+Lemma~\ref{lem:detect}, large rank & \vct{detect}\\
+Lemma~\ref{lem:fejer}, positivity and mass & \vct{weightMajor}, \vct{weightMass}\\
+Lemma~\ref{lem:fejer}, exact averaging & \vct{reproduce}, \vct{transfer}\\
+Full-period independence & \vct{crtIndependent}\\
+Lemma~\ref{lem:moment}, moment bound & \vct{weightedMoment}, \vct{moment}\\
+Proposition~\ref{prop:short}, finite progressions & \vct{shortInterval}, \vct{shortMoment}\\
+Corollary~\ref{cor:progression}, threshold & \vct{markov}, \vct{progression}\\
+Lemma~\ref{lem:strip}, strip geometry & \vct{stripWidth}, \vct{periodCost}\\
+Lemma~\ref{lem:budget}, average density & \vct{budget}\\
+Equations \eqref{eq:kfloor} and \eqref{eq:affine} & \vct{orderFloor}, \vct{endpoints}\\
+Two dyadic summations & \vct{dyadicHeight}, \vct{dyadicConductor}\\
+Absorption and partial summation & \vct{absorb}, \vct{partialSummation}\\
+Theorem~\ref{thm:height} & \vct{heightTail}\\
+Theorem~\ref{thm:conductor} & \vct{conductorMixed}, \vct{conductorTail}\\
+Corollary~\ref{cor:exp} & \vct{heightMoment}, \vct{conductorMoment}\\
+Corollary~\ref{cor:alg} & \vct{algebraicHeight}, \vct{algebraicConductor}\\
+\hline
+\end{tabular}
+\end{center}
+
+The file \vct{Conventions.lean} gives independent definitions of
+the integer height, Legendre sum and tail and moment bounds.
+Within \vct{Tails.Standard}, \vct{formula\_iff} reduces the analytic
+interface to \eqref{eq:explicit}. The statements \vct{exceptional\_iff}
+and \vct{local\_iff} express the two conductor inputs using finite
+cardinalities and a convergent series. For the two exact periodic
+identities see \vct{legendre\_period} and \vct{fejer\_kernel}. The
+latter uses \vct{periodic\_orthogonality} for complex functions on
+$\Z$. The two direct analytic
+entry points are \vct{by\_height} and \vct{by\_conductor}.
+The accompanying scripts check logical dependencies and replay
+the project declarations in the kernel at trust level zero.
+
+\clearpage
+\appendix
+\section{Polynomial proof of the trace bound}\label{sec:hasse}
+
+The degree argument goes back to Manin \cite{Manin}. We use a
+symmetric polynomial relation and only an upper bound for the
+second difference of the degrees. This permits a single proof for
+the entire trace table, including singular cubics. Work over
+$\F_p$ for $p\ge5$ and write $f(T)=T^3+aT+b$.
+
+\begin{proposition}\label{prop:hasse}
+If $s=\sum_{c\in\F_p}\chi_p(f(c))$, then $s^2\le4p$.
+\end{proposition}
+
+\subsection{A symmetric relation}
+
+Use pairs $(P,Q)$ of polynomials in the indeterminate $X$, not both
+zero. Their height $h(P,Q)$ is the maximum of their degrees, taking
+zero to have degree zero for this purpose. Dividing by the monic
+greatest common divisor gives a coprime pair. Define
+\[
+ \begin{aligned}
+ A_0&=(P-XQ)^2,\\
+ M_0&=(P+XQ)(PX+aQ)+2bQ^2,\\
+ C_0&=(PX-aQ)^2-4bQ(P+XQ).
+ \end{aligned}
+\]
+Call $(P,Q)$ and $(R,S)$ adjacent if
+\begin{equation}\label{eq:adj}
+ A_0 R^2-2M_0 R S+C_0 S^2=0 .
+\end{equation}
+Expanding gives the same left side upon interchanging the pairs.
+The relation is homogeneous of degree two in each pair, so that
+normalization preserves it. The coefficients have degrees at most
+$2h(P,Q)+2$, and cannot all vanish. Indeed $A_0=0$ gives $P=XQ$
+with $Q\ne0$, whence $M_0=2Q^2 f(X)\ne0$.
+
+\begin{lemma}\label{lem:step}
+If a coprime pair $(R,S)$ is adjacent to $(P,Q)$, there is a coprime
+pair $(U',V')$ adjacent to $(P,Q)$ with
+\[
+ h(R,S)+h(U',V')\le2h(P,Q)+2.
+\]
+\end{lemma}
+\begin{proof}
+Choose polynomials $\alpha,\beta$ with $\alpha R+\beta S=1$.
+Define
+\[
+ \begin{aligned}
+ V&=\beta^2 S A_0+2\alpha\beta R A_0+\alpha^2(2M_0 R-C_0 S),\\
+ U&=\alpha^2 R C_0+2\alpha\beta S C_0+\beta^2(2M_0 S-A_0 R).
+ \end{aligned}
+\]
+Multiplication, using \eqref{eq:adj}, gives
+\[
+ S V=A_0,\qquad SU+RV=2M_0,\qquad R U=C_0.
+\]
+For example, multiplying the first formula for $V$ by $S$ replaces
+$2M_0 RS-C_0 S^2$ by $A_0 R^2$, giving
+$A_0(\alpha R+\beta S)^2$. The middle identity uses
+$A_0 R^2+C_0 S^2=2M_0 R S$ in the mixed term.
+This factorization works even at $R=0$ or $S=0$.
+It gives \eqref{eq:adj} for $(U,V)$ and ensures that $(U,V)$
+is nonzero.
+
+Write $H_0=2h(P,Q)+2$. Both cross products $Z=SU,RV$
+satisfy $Z^2=2M_0Z-A_0 C_0$. Thus
+$2\deg Z\le\max(H_0+\deg Z,2H_0)$ when $Z\ne0$.
+All four products of a coordinate from each pair have degree at
+most $H_0$. Choosing nonzero coordinates of maximal degree shows
+that $h(R,S)+h(U,V)\le H_0$. Normalize $(U,V)$ to finish.
+\end{proof}
+
+\newpage
+\subsection{Starting at Frobenius}
+
+Take $(P,Q)=(X^p,1)$ and write
+$D=A_0=(X^p-X)^2$, $M=M_0$, $C'=C_0$ at this pair.
+Direct expansion for general $(P,Q)$ gives
+\[
+ M_0^2-A_0 C_0=4Q f(X)(P^3+aPQ^2+bQ^3).
+\]
+Since $f(X^p)=f(X)^p$, we have
+\[
+ N_\pm=M\pm 2 f(X)^{(p+1)/2},\qquad N_+N_-=D C' .
+\]
+In particular $(N_\pm,D)$ are adjacent to $(X^p,1)$, as
+$N_++N_-=2M$. They have height at most $2p+1$ by inspection.
+
+At $c\in\F_p$ we have $M(c)=2 f(c)$, so Euler's criterion gives
+\[
+ N_\pm(c)=2 f(c)(1\pm\chi_p(f(c)))\quad\text{in }\F_p.
+\]
+If $\chi_p(f(c))=1$, then $N_+(c)\ne0$. The factor
+$(X-c)^2$ of $D$ therefore divides $N_-$ by the product identity.
+If $\chi_p(f(c))=0$, then $X-c$ divides both $N_-$ and $D$.
+Consequently their common divisor contains
+$\prod_{c\in\F_p}(X-c)^{1+\chi_p(f(c))}$, of degree $p+s$,
+by coprimality at distinct $c$. Interchanging the signs gives
+a common divisor of degree $p-s$ for $N_+,D$.
+After normalization we may therefore choose an adjacent coprime
+pair of height $h_1\le p+1-|s|$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:hasse}]
+Start with the coprime pair of height $h_0=p$ and the pair just
+constructed. Symmetry and Lemma~\ref{lem:step} allow continuation
+to every finite length, with
+\[
+ h_{n+1}-h_n\le h_n-h_{n-1}+2\qquad(n\ge1).
+\]
+Induction gives $h_{n+1}-h_n\le2n+1-|s|$ and
+$0\le h_n\le p+n^2-n|s|$. Taking $n=\floor{|s|/2}$ yields
+$s^2\le4p+1$. The only extra integer possibility is
+$|s|=2n+1$ and $p=n(n+1)$, which is impossible for a prime $p\ge5$.
+\end{proof}
+
+\clearpage
+\section{An elementary upper cover for the diagonal}\label{sec:weaklocal}
+
+We prove Proposition~\ref{prop:local} again, allowing larger sets of
+residues to avoid the reduction tables at $2$ and $3$.
+
+\paragraph{Residue conditions.}
+
+For each $p^k\parallel d$, $k\ge1$, impose local primitivity
+($p^4\nmid A$ or $p^6\nmid B$) if $k\ge4$. Also impose the
+following conditions, writing $F=4A^3+27B^2$.
+\[
+\begin{array}{ll}
+ p=2,3 & p^k\mid16F,\\
+ p\ge5,\quad p\nmid A & p^{k+1}\mid F,\\
+ p\ge5,\quad p\mid A & p^{k+2}\mid F .
+\end{array}
+\]
+Every primitive nonsingular model with $q_E=d$ passes these tests.
+For $p=2,3$ this uses only integrality of $N_E$. At $p\ge5$ the
+reduction is bad since $p\mid F$. It is multiplicative for
+$p\nmid A$ and additive for $p\mid A$, with conductor exponents
+$1$ and $2$, respectively.
+
+For fixed $A$ the permissible $B$ form residue classes modulo
+$p^{2k}$, and their \emph{fraction} has period $p^k$ in $A$.
+To verify this, primitivity when tested needs only powers $4$ and $6$.
+The assertion at $2,3$ is then immediate. For $p\ge5$ and $p\nmid A$
+the number of roots modulo $p^{k+1}$ equals the number modulo $p$,
+as the derivative $54B$ is a unit at every root. Indeed, adding
+$p^i t$ to a root modulo $p^i$ gives one linear congruence with
+a unique solution in $t\bmod p$ to lift it by one power.
+For $p\mid A$ and $k=1$ the condition is $p^2\mid B$. For $k\ge2$
+use $k+2\le2k$ and
+$(A+p^k)^3\equiv A^3\bmod p^{k+2}$.
+
+\paragraph{Local masses.}
+
+Let $\beta_{p,k}$ be the fraction averaged over $A\bmod p^k$.
+By periodicity, we can count both coefficients modulo any common
+power of $p$ at least $p^{2k}$. Write $a=v_p(A)$, $b=v_p(B)$ with
+$v_p(0)=+\infty$.
+
+We use one observation for all primes. Suppose the two terms in
+the congruence modulo $p^t$ have common valuation $m<t$. For fixed
+$a,b$, write $A=p^a A_0$ and $B=p^b B_0$. The required value of
+$A_0^3 B_0^{-2}$ modulo $p^{t-m}$ is a fixed unit. Take enough digits that the two unit parts are independent and
+uniform modulo $p^{t-m}$. Multiplying both by a unit $h$ multiplies
+the ratio by $h$, so the ratio is uniform. Thus the mass
+of this pair of valuations satisfying the congruence is
+\[
+ \frac{(1-1/p)^2 p^{-a-b}}{\varphi(p^{t-m})}
+       =(1-1/p)p^{m-t-a-b}.
+\]
+If the valuations differ and the smaller one is below $t$, the
+congruence is impossible.
+
+For $p\ge5$ and $p\nmid A$ take $t=k+1$. We must have $a=b=m=0$,
+giving mass $(1-1/p)p^{-k-1}$. For $p\mid A$ take $t=k+2$.
+If $3a,2b\ge t$, the mass is at most
+$p^{-\lceil t/3\rceil-\lceil t/2\rceil}$. For $t\le10$ the
+sum of the ceilings is at least $t-1$. For $t\ge11$ this case
+is excluded by primitivity. Otherwise $3a=2b<t$ forces $t\ge7$,
+so the primitivity test applies and only $(a,b,m)=(2,3,6)$
+is possible. Its mass is $(1-1/p)p^{-k-1}$. Altogether
+$\beta_{p,k}\le 3p^{-k-1}$.
+
+For $p=2,3$ take $t=k>15$. The valuations of the two terms of
+$16F$ are $(6+3a,4+2b)$ at $2$ and $(3a,3+2b)$ at $3$.
+Their minimum is at most $15$ by primitivity, so they coincide.
+At $2$ the triples $(a,b,m)$ are $(0,1,6)$ and $(2,4,12)$.
+At $3$ they are $(1,0,3)$ and $(3,3,9)$. The formula gives
+$\beta_{2,k}=48\cdot 2^{-k}$ and $\beta_{3,k}=24\cdot 3^{-k}$
+for this enlarged cover. Use $\beta_{p,k}\le1$ for $k\le15$.
+
+The Chinese remainder theorem now gives period $d$ for the fraction
+of allowed classes modulo $d^2$ and mean
+$\widetilde\rho_d=\prod_{p^k\parallel d}\beta_{p,k}$.
+For $d=1$ all classes are allowed. Lifting the two periods by $6^{10}$
+preserves the mean. For $0<\eta<1$ the contribution of positive
+powers of each $p\ge5$ to the Euler factor of
+$\sum_d d^{1-\eta}\widetilde\rho_d$ is at most
+$3p^{-1-\eta}/(1-p^{-\eta})$. The sum of these bounds converges,
+and the factors at $2,3$ converge separately by the preceding estimate.
+This proves \eqref{eq:rho} for the enlarged cover and completes the
+independent verification of the local input.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{.30em}
+
+\bibitem{BS}
+M.~Bhargava and A.~Shankar,
+\emph{The average size of the $5$-Selmer group of elliptic curves is
+$6$, and the average rank is less than $1$},
+\href{https://arxiv.org/abs/1312.7859v1}{arXiv:1312.7859v1} (2013).
+
+\bibitem{CJ}
+P.~J.~Cho and K.~Jeong,
+\emph{On the distribution of analytic ranks of elliptic curves},
+\href{https://arxiv.org/abs/2003.09102v2}{arXiv:2003.09102v2} (2020).
+
+\bibitem{Cow}
+A.~Cowan,
+\emph{Conductor distributions of elliptic curves},
+\href{https://arxiv.org/abs/2408.09745v3}{arXiv:2408.09745v3}.
+
+\bibitem{EG}
+N.~Etz and J.~Gray,
+\emph{Elliptic curves by conductor: asymptotics, Selmer moments,
+Goldfeld's conjecture, and the Birch--Swinnerton-Dyer formula},
+\href{https://github.com/eidetic-arithmetic/elliptic-curves-by-conductor-selmer-moments-goldfeld-and-bsd/blob/2e270259b8437f860b1f25393a19bbb318f9f544/papers/elliptic-curves-by-conductor-selmer-goldfeld-bsd/Elliptic-Curves-by-Conductor-Selmer-Goldfeld-and-BSD.tex}{preprint, revision \texttt{2e270259b843}} (2026).
+
+\bibitem{HB}
+D.~R.~Heath-Brown,
+\emph{The average analytic rank of elliptic curves},
+\href{https://doi.org/10.1215/S0012-7094-04-12235-3}{Duke Math.~J.
+\textbf{122} (2004), 591--623}.
+Numbering follows
+\href{https://arxiv.org/abs/math/0305114v1}{arXiv:math/0305114v1}.
+
+\bibitem{JOP}
+K.~Jeong, G.~Oh and J.~Park,
+\emph{Counting elliptic curves over $\Q$ by conductor},
+\href{https://arxiv.org/abs/2612.24983v1}{arXiv:2612.24983v1} (2026).
+
+\bibitem{Liu}
+Q.~Liu,
+\href{https://www.math.u-bordeaux.fr/~qliu/Notes/Ogg-Saito.pdf}{\emph{Formule d'Ogg d'apr\`es Saito}}, notes.
+
+\bibitem{Manin}
+Yu.~I.~Manin,
+\emph{On cubic congruences to a prime modulus},
+\href{https://www.mathnet.ru/php/archive.phtml?jrnid=im&option_lang=eng&paperid=3844&wshow=paper}{Izv.~Akad.~Nauk SSSR Ser.~Mat. \textbf{20} (1956), 673--678}
+(in Russian).
+
+\bibitem{Mestre}
+J.-F.~Mestre,
+\emph{Formules explicites et minorations de conducteurs de vari\'et\'es
+alg\'ebriques},
+\href{https://www.numdam.org/item/CM_1986__58_2_209_0/}{Compos.~Math.
+\textbf{58} (1986), 209--232}.
+
+\bibitem{Ogg}
+A.~P.~Ogg,
+\emph{Elliptic curves and wild ramification},
+\href{https://doi.org/10.2307/2373092}{Amer.~J.~Math. \textbf{89}
+(1967), 1--21}.
+
+\bibitem{V}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang},
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L223-L284}{Theorem~A},
+11 December 2026, revision \texttt{25d68c071b48}.
+
+\bibitem{BSD}
+OpenAI, \emph{On the Birch and Swinnerton-Dyer conjecture for
+elliptic curves over $\Q$},
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/build/main.tex#L273-L278}{Theorem~1.1},
+19 December 2026, revision \texttt{25d68c071b48}.
+
+\bibitem{RH}
+OpenAI, \emph{The Riemann hypothesis for elliptic curves over
+$\Q$ and their symmetric powers},
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L200-L206}{Theorem~1.1},
+19 December 2026, revision \texttt{25d68c071b48}.
+
+\bibitem{Saito}
+T.~Saito,
+\emph{Conductor, discriminant, and the Noether formula of arithmetic surfaces},
+\href{https://projecteuclid.org/euclid.dmj/1077306852}{Duke Math.~J.
+\textbf{57} (1988), 151--173}.
+
+\bibitem{SSW}
+A.~N.~Shankar, A.~Shankar and X.~Wang,
+\emph{Large families of elliptic curves ordered by conductor},
+\href{https://doi.org/10.1112/S0010437X21007193}{Compos.~Math.
+\textbf{157} (2021), 1538--1583}.
+
+\bibitem{SW}
+A.~A.~Swaminathan,
+\emph{On the average size of the $6$-Selmer group of elliptic curves
+over number fields},
+\href{https://hexagonmath.org/2612.03981v1}{Hexagon 2612.03981v1}
+(2026).
+
+\end{thebibliography}
+\end{document}
