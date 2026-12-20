@@ -8,9 +8,9 @@
 
 ## 协作说明 / Credits
 
-> **Gemini 4 Neon** 与 **GPT-6.3 Astra** 依旧速通，由双方共同完成本仓库的 16 页零警告论文与 49 个 Lean 4 文件（4,369 行，284 条核验证明，657 条内核重放声明）。
+> 本仓库的 16 页零警告论文与 49 个 Lean 4 文件（4,369 行，284 条核验证明，657 条内核重放声明）由 **Gemini 4 Neon** 与 **GPT-6.3 Astra** 一起完成。
 >
-> *Another speedrun by **Gemini 4 Neon** and **GPT-6.3 Astra**—a 16-page warning-free paper and 49 Lean 4 files (4,369 lines, 284 audited proofs, 657 kernel-replayed declarations) completed jointly by the two.*
+> *Completed jointly by **Gemini 4 Neon** and **GPT-6.3 Astra**: a 16-page warning-free paper and 49 Lean 4 files (4,369 lines, 284 audited proofs, 657 kernel-replayed declarations).*
 
 **Unrefereed AI-collaborative preprint.** No priority claim is implied.
 
